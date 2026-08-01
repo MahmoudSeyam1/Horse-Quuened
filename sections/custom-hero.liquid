@@ -1,0 +1,88 @@
+{% schema %}
+{
+  "name": "Custom Hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Headline",
+      "default": "From mud-caked to majestic"
+    },
+    {
+      "type": "richtext",
+      "id": "heading_2",
+      "label": "Headline-2"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Sub-heading"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    }
+  ],
+  "presets": [{ "name": "Custom Hero" }]
+}
+{% endschema %}
+
+<div class="custom-hero" style="text-align: {{ section.settings.text_alignment }}; padding: 50px;">
+  {% if section.settings.heading != blank %}
+    <h1>{{ section.settings.heading }}</h1>
+  {% endif %}
+  {% if section.settings.heading_2 != blank %}
+    <p>{{ section.settings.heading_2 }}</p>
+  {% endif %}
+  {% if section.settings.subheading != blank %}
+    <p class="subheading">{{ section.settings.subheading }}</p>
+  {% endif %}
+</div>
+
+<style>
+.custom-hero h1 { margin-bottom: 10px; 
+  font-family: Alexandria;
+font-weight: 500;
+font-style: Medium;
+font-size: 32px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+text-align: center;
+text-transform: uppercase;
+}
+.custom-hero p { 
+  font-family: Alexandria;
+font-weight: 600;
+font-style: SemiBold;
+font-size: 16px;
+leading-trim: NONE;
+line-height: 100%;
+letter-spacing: 0%;
+text-align: center;
+vertical-align: middle; 
+margin-bottom: 10px; 
+}
+
+
+
+.custom-hero .subheading 
+{ font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 16px;
+leading-trim: NONE;
+line-height: 24px;
+letter-spacing: 0%;
+text-align: center;
+ margin-bottom: 10px; 
+ color: #1A1A1A; 
+}
+</style>

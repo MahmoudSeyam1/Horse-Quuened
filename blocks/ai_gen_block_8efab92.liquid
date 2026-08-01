@@ -1,0 +1,437 @@
+{% doc %}
+  @prompt
+    Create a product showcase section with four products displayed in a single horizontal row across the full width of the page. Include product badges ("🔥 Bestseller", "💜 Paddock Favourite", "🧼 Winter Essential", "🐴 Staff Pick") positioned on product images. Below the product row, add the centered tagline "Our most-loved essentials, trusted by horse people across Australia". Ensure the layout is responsive and products are evenly spaced.
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-product-showcase-{{ ai_gen_id }} {
+    width: 100%;
+    padding: 40px 20px;
+    background-color: {{ block.settings.background_color }};
+  }
+
+  .ai-product-showcase-container-{{ ai_gen_id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .ai-product-showcase-grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .ai-product-showcase-item-{{ ai_gen_id }} {
+    text-align: center;
+    position: relative;
+  }
+
+  .ai-product-showcase-image-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    margin-bottom: 16px;
+    border-radius: {{ block.settings.image_border_radius }}px;
+    overflow: hidden;
+  }
+
+  .ai-product-showcase-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    border-radius: {{ block.settings.image_border_radius }}px;
+  }
+
+  .ai-product-showcase-image-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 250px;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: {{ block.settings.image_border_radius }}px;
+  }
+
+  .ai-product-showcase-image-placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.5;
+  }
+
+  .ai-product-showcase-badge-{{ ai_gen_id }} {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background-color: {{ block.settings.badge_background_color }};
+    color: {{ block.settings.badge_text_color }};
+    padding: 6px 12px;
+    border-radius: {{ block.settings.badge_border_radius }}px;
+    font-size: {{ block.settings.badge_font_size }}px;
+    font-weight: 600;
+    z-index: 2;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-product-showcase-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.product_title_size }}px;
+    font-weight: 600;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 8px;
+    line-height: 1.3;
+  }
+
+  .ai-product-showcase-price-{{ ai_gen_id }} {
+    font-size: {{ block.settings.product_price_size }}px;
+    color: {{ block.settings.price_color }};
+    font-weight: 500;
+    margin: 0;
+  }
+
+  .ai-product-showcase-link-{{ ai_gen_id }} {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    transition: transform 0.2s ease;
+  }
+
+  .ai-product-showcase-link-{{ ai_gen_id }}:hover {
+    transform: translateY(-2px);
+  }
+
+  .ai-product-showcase-tagline-{{ ai_gen_id }} {
+    text-align: center;
+    font-size: {{ block.settings.tagline_size }}px;
+    color: {{ block.settings.tagline_color }};
+    margin: 0;
+    line-height: 1.4;
+    font-weight: 400;
+  }
+
+  @media screen and (max-width: 990px) {
+    .ai-product-showcase-grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .ai-product-showcase-image-{{ ai_gen_id }},
+    .ai-product-showcase-image-placeholder-{{ ai_gen_id }} {
+      height: 200px;
+    }
+
+    .ai-product-showcase-{{ ai_gen_id }} {
+      padding: 30px 16px;
+    }
+
+    .ai-product-showcase-tagline-{{ ai_gen_id }} {
+      font-size: {{ block.settings.tagline_size | times: 0.9 }}px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-product-showcase-grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat({{ block.settings.columns_mobile }}, 1fr);
+      gap: 12px;
+    }
+
+    .ai-product-showcase-image-{{ ai_gen_id }},
+    .ai-product-showcase-image-placeholder-{{ ai_gen_id }} {
+      height: 180px;
+    }
+
+    .ai-product-showcase-badge-{{ ai_gen_id }} {
+      font-size: {{ block.settings.badge_font_size | times: 0.9 }}px;
+      padding: 4px 8px;
+    }
+
+    .ai-product-showcase-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.product_title_size | times: 0.9 }}px;
+    }
+
+    .ai-product-showcase-price-{{ ai_gen_id }} {
+      font-size: {{ block.settings.product_price_size | times: 0.9 }}px;
+    }
+
+    .ai-product-showcase-tagline-{{ ai_gen_id }} {
+      font-size: {{ block.settings.tagline_size | times: 0.8 }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-product-showcase-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-product-showcase-container-{{ ai_gen_id }}">
+    <div class="ai-product-showcase-grid-{{ ai_gen_id }}">
+      {% for i in (1..4) %}
+        {% liquid
+          assign product_key = 'product_' | append: i
+          assign badge_key = 'badge_' | append: i
+          assign product = block.settings[product_key]
+          assign badge = block.settings[badge_key]
+        %}
+        
+        <div class="ai-product-showcase-item-{{ ai_gen_id }}">
+          {% if product != blank %}
+            <a href="{{ product.url }}" class="ai-product-showcase-link-{{ ai_gen_id }}">
+              <div class="ai-product-showcase-image-wrapper-{{ ai_gen_id }}">
+                {% if product.featured_image %}
+                  <img
+                    src="{{ product.featured_image | image_url: width: 400 }}"
+                    alt="{{ product.featured_image.alt | escape }}"
+                    class="ai-product-showcase-image-{{ ai_gen_id }}"
+                    loading="lazy"
+                    width="400"
+                    height="400"
+                  >
+                {% else %}
+                  <div class="ai-product-showcase-image-placeholder-{{ ai_gen_id }}">
+                    {{ 'product-1' | placeholder_svg_tag }}
+                  </div>
+                {% endif %}
+                
+                {% if badge != blank %}
+                  <div class="ai-product-showcase-badge-{{ ai_gen_id }}">
+                    {{ badge }}
+                  </div>
+                {% endif %}
+              </div>
+              
+              <h3 class="ai-product-showcase-title-{{ ai_gen_id }}">
+                {{ product.title }}
+              </h3>
+              
+              <p class="ai-product-showcase-price-{{ ai_gen_id }}">
+                {{ product.price | money }}
+              </p>
+            </a>
+          {% else %}
+            <div class="ai-product-showcase-image-wrapper-{{ ai_gen_id }}">
+              <div class="ai-product-showcase-image-placeholder-{{ ai_gen_id }}">
+                {{ 'product-1' | placeholder_svg_tag }}
+              </div>
+              
+              {% if badge != blank %}
+                <div class="ai-product-showcase-badge-{{ ai_gen_id }}">
+                  {{ badge }}
+                </div>
+              {% endif %}
+            </div>
+            
+            <h3 class="ai-product-showcase-title-{{ ai_gen_id }}">
+              Product Title
+            </h3>
+            
+            <p class="ai-product-showcase-price-{{ ai_gen_id }}">
+              $0.00
+            </p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    
+    {% if block.settings.tagline != blank %}
+      <p class="ai-product-showcase-tagline-{{ ai_gen_id }}">
+        {{ block.settings.tagline }}
+      </p>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product Showcase",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Products"
+    },
+    {
+      "type": "product",
+      "id": "product_1",
+      "label": "Product 1"
+    },
+    {
+      "type": "text",
+      "id": "badge_1",
+      "label": "Product 1 badge",
+      "default": "🔥 Bestseller"
+    },
+    {
+      "type": "product",
+      "id": "product_2",
+      "label": "Product 2"
+    },
+    {
+      "type": "text",
+      "id": "badge_2",
+      "label": "Product 2 badge",
+      "default": "💜 Paddock Favourite"
+    },
+    {
+      "type": "product",
+      "id": "product_3",
+      "label": "Product 3"
+    },
+    {
+      "type": "text",
+      "id": "badge_3",
+      "label": "Product 3 badge",
+      "default": "🧼 Winter Essential"
+    },
+    {
+      "type": "product",
+      "id": "product_4",
+      "label": "Product 4"
+    },
+    {
+      "type": "text",
+      "id": "badge_4",
+      "label": "Product 4 badge",
+      "default": "🐴 Staff Pick"
+    },
+    {
+      "type": "header",
+      "content": "Tagline"
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Tagline",
+      "default": "Our most-loved essentials, trusted by horse people across Australia"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Price color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "tagline_color",
+      "label": "Tagline color",
+      "default": "#444444"
+    },
+    {
+      "type": "color",
+      "id": "badge_background_color",
+      "label": "Badge background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "badge_text_color",
+      "label": "Badge text color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "product_title_size",
+      "label": "Product title size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "product_price_size",
+      "label": "Product price size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "tagline_size",
+      "label": "Tagline size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "badge_font_size",
+      "label": "Badge font size",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Image border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "badge_border_radius",
+      "label": "Badge border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Showcase"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}

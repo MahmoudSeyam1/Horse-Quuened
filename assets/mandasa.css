@@ -1,0 +1,12 @@
+.header--root[data-reduce-height=true] .header--wrapper{
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.shopify-policy__container{
+  max-width: 175ch !important;
+}
+@media only screen and (min-width: 767px) {
+.footer--blocks .footer--block{
+  flex-direction: unset;
+}
+}

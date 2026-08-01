@@ -1,0 +1,133 @@
+<!-- sections/article.liquid -->
+<section class="article-section">
+  <div class="container">
+
+    {%- comment -%} Top image: prefer article.image, fall back to section setting {%- endcomment -%}
+    {% if article.image or section.settings.top_image != blank %}
+      <div class="article-top-image">
+        {% if article.image %}
+          <img src="{{ article.image | img_url: 'master' }}" alt="{{ article.title }}" />
+        {% else %}
+          <img src="{{ section.settings.top_image | img_url: 'master' }}" alt="{{ section.settings.title }}" />
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <h1 style="font-family: Alexandria; font-weight:500; font-size:32px; line-height:140%; text-align:center; text-transform:uppercase;">
+      {% comment %} prefer article.title, fallback to section title (editable) {% endcomment %}
+      {{ article.title | default: section.settings.title }}
+    </h1>
+
+    <p style="color: #B3B3B3; font-family: Alexandria; font-weight:300; font-size:16px; text-align:center; margin-top:6px;">
+      {% if article.published_at %}
+        {{ article.published_at | date: "%B %d, %Y" }}
+      {% else %}
+        {{ section.settings.date }}
+      {% endif %}
+       {% if article.author or section.settings.author %}
+         | {{ article.author | default: section.settings.author }}
+       {% endif %}
+    </p>
+
+    <div class="article-intro" style="margin-top:20px; font-family: Alexandria; font-weight:300; font-size:16px; line-height:24px;">
+      {%- comment -%}
+        If the section editor has an intro use it; otherwise show article.excerpt (if available).
+      {%- endcomment -%}
+      {{ section.settings.intro | default: article.excerpt }}
+    </div>
+
+    {% comment %} Show the full article content (main source of truth). {% endcomment %}
+    <div class="article-content" style="margin-top:20px; font-family: Alexandria; font-weight:300; font-size:16px; line-height:24px;">
+      {{ article.content }}
+    </div>
+
+    {% comment %}
+      Keep your manual blocks as optional extra sections (they are still usable in Theme Editor)
+    {% endcomment %}
+    {% for block in section.blocks %}
+      <div class="article-block">
+        <h2><span>{{ block.settings.icon }}</span> {{ block.settings.heading }}</h2>
+
+        <div class="items-container" style="margin-top:10px;">
+          <ul>
+            {% if block.settings.list_items != blank %}
+              {% assign items = block.settings.list_items | split: '\n' %}
+              {% for item in items %}
+                {% assign item_trim = item | strip %}
+                {% if item_trim != '' %}
+                  <li>{{ item_trim }}</li>
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+
+            {% if block.settings.content_1 != blank %}<li>{{ block.settings.content_1 }}</li>{% endif %}
+            {% if block.settings.content_2 != blank %}<li>{{ block.settings.content_2 }}</li>{% endif %}
+            {% if block.settings.content_3 != blank %}<li>{{ block.settings.content_3 }}</li>{% endif %}
+            {% if block.settings.content_4 != blank %}<li>{{ block.settings.content_4 }}</li>{% endif %}
+          </ul>
+        </div>
+      </div>
+    {% endfor %}
+
+    {%- comment -%} Optional footer text from the section settings. {%- endcomment -%}
+    {% if section.settings.footer != blank %}
+      <div class="article-footer" style="margin-top:24px;">
+        {{ section.settings.footer }}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+.article-section{
+  margin: 0 auto;
+  padding-top: 40px;
+  padding-right: 24px;
+  padding-left: 24px;
+  max-width: 1100px;
+  margin-bottom: 100px;
+}
+.container{ gap: 40px; }
+.article-top-image{ width:100%; max-width:858px; height:auto; opacity:1; border-radius:4px; margin:0 auto 20px; }
+.article-top-image img{ width:100%; height:auto; display:block; border-radius:4px; }
+.article-block{ margin-top:40px; gap:24px; }
+.article-block h2{ font-family: Alexandria; font-weight:600; font-size:20px; line-height:140%; text-transform:capitalize; }
+.items-container ul { list-style: disc; padding-left: 18px; }
+.items-container li{ font-family: Alexandria; font-weight:300; font-size:16px; line-height:24px; color:#1E1E1E; margin-bottom:8px; }
+@media (max-width:768px){
+  .article-section{ padding-right: 16px; padding-left: 16px; max-width: 375px; }
+  .article-top-image{ max-width:327px; height:auto; }
+  .article-block h2, .items-container ul, .article-block{ width:100%; }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Custom Article Page",
+  "settings": [
+    { "type": "image_picker", "id": "top_image", "label": "Top Image" },
+    { "type": "text", "id": "icon", "label": "Header Icon (e.g. 💚)" },
+    { "type": "text", "id": "title", "label": "Article Title" },
+    { "type": "text", "id": "author", "label": "Author" },
+    { "type": "text", "id": "date", "label": "Date" },
+    { "type": "richtext", "id": "intro", "label": "Intro Paragraph" },
+    { "type": "richtext", "id": "footer", "label": "Footer Text" }
+  ],
+  "blocks": [
+    {
+      "type": "section",
+      "name": "Article Section",
+      "settings": [
+        { "type": "html", "id": "icon", "label": "Section Icon (e.g. 1️⃣ or 💛)" },
+        { "type": "text", "id": "heading", "label": "Section Heading" },
+        { "type": "textarea", "id": "list_items", "label": "List Items (one per line)" },
+        { "type": "text", "id": "content_1", "label": "Optional Extra Content" },
+        { "type": "text", "id": "content_2", "label": "Optional Extra Content" },
+        { "type": "text", "id": "content_3", "label": "Optional Extra Content" },
+        { "type": "text", "id": "content_4", "label": "Optional Extra Content" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Custom Article Page", "category": "Text" } ]
+}
+{% endschema %}

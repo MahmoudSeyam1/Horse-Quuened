@@ -1,0 +1,144 @@
+<style>
+  .image-text-right {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+  }
+
+  .image-text-right .image-container {
+    flex: 1;
+    width: 100%;
+    height: 720px;
+    overflow: hidden;
+    margin: 0;
+  }
+
+  .image-text-right .image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0% 60%;
+    display: block;
+  }
+
+  .image-text-right .text-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    min-height: 103px;
+  }
+  
+  .image-text-right .text-container h2 {
+    font-family: Alexandria;
+    font-weight: 700;
+    font-style: Bold;
+    font-size: 28px;
+    line-height: 140%;
+    letter-spacing: 0%;
+    text-align: center;
+    vertical-align: middle;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  
+  .image-text-right .text-container p {
+    font-family: Alexandria;
+    font-weight: 300;
+    font-style: Light;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0%;
+    text-align: center;
+    vertical-align: middle;
+    width: 624px;
+  }
+
+  /* Responsive Styles */
+  @media (max-width: 768px) {
+    .image-text-right {
+      flex-direction: column;
+    }
+    
+    .image-text-right .image-container {
+      width: 100%;
+      height: 400px;
+    }
+    
+    .image-text-right .text-container {
+      width: 100%;
+        padding: 0px 24px 40px;
+    }
+    
+    .image-text-right .text-container h2 {
+      font-size: 2rem;
+      white-space: normal; 
+    }
+  }
+
+  @media (max-width: 480px) {
+    .image-text-right .image-container {
+      width: 100%;
+      height: 375px;
+    }
+
+    .image-text-right .text-container h2 {
+      font-size: 1.75rem;
+    }
+    
+    .image-text-right .text-container p {
+      font-size: 1rem;
+      width: 327px;
+    }
+  }
+</style>
+
+<section class="image-text-right">
+  <div class="image-container">
+    {% if section.settings.image != blank %}
+      <img src="{{ section.settings.image | img_url: '720x720' }}" alt="{{ section.settings.image.alt | escape }}">
+    {% else %}
+      <div style="width: 100%; height: 100%; background-color: #f5f5f5; display: flex; align-items: center; justify-content: center;">
+        <span>Add your image here</span>
+      </div>
+    {% endif %}
+  </div>
+  <div class="text-container">
+    <h2>{{ section.settings.heading | replace: ',', '' }}</h2>
+    <p>{{ section.settings.description }}</p>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Image with Text (Right)",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "UNLEASH YOUR HORSE'S BEST SHINE",
+      "info": "Commas will be removed to keep text on one line"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Transform every grooming session into a spa-like experience, so your horse enjoys a healthy, glossy coat every day."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image with Text (Right)",
+      "category": "Image"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,413 @@
+{%- liquid
+  assign contact_name_t = 'sections.contact.name' | t
+  assign contact_email_t = 'sections.contact.email' | t
+  assign contact_message_t = 'sections.contact.message' | t
+  assign contact_button_t = 'sections.contact.button' | t
+  assign shopify_disclaimer_t = 'shopify.online_store.spam_detection.disclaimer_html' | t
+
+  assign bg_color = section.settings.background-color
+  assign border = section.settings.border
+  assign container_width = section.settings.container-width
+  assign form_id = 'contact_form_' | append: section.id
+  assign heading_alignment = section.settings.heading-alignment
+  assign mobile_spacing_above = section.settings.mobile-spacing-above
+  assign mobile_spacing_below = section.settings.mobile-spacing-below
+  assign outer_background = section.settings.outer-background
+  assign show_social_sharing = section.settings.show-social-sharing
+  assign spacing_above = section.settings.spacing-above
+  assign spacing_below = section.settings.spacing-below
+  assign white_text = section.settings.white-text
+-%}
+
+<style>
+  .contact--wrapper {
+    margin: 0 auto;
+    padding: 0px 401px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .contact--header {
+    margin-bottom: 20px;
+    width: 710px;
+  }
+
+  .contact--title {
+    font-family: Alexandria;
+    font-weight: 500;
+    font-style: Medium;
+    font-size: 32px;
+    leading-trim: NONE;
+    line-height: 140%;
+    letter-spacing: 0%;
+    vertical-align: middle;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+  }
+
+  .contact--subtitle {
+    font-family: Alexandria;
+    font-weight: 300;
+    font-style: Light;
+    font-size: 16px;
+    leading-trim: NONE;
+    line-height: 100%;
+    letter-spacing: 0%;
+    text-align: center;
+  }
+
+  .contact--container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 638px;
+  }
+
+  .contact--form-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .contact--form-group {
+    display: flex;
+    flex-direction: column;
+ width: 307px;
+    gap: 4px;
+  }
+
+  .contact--form-group label {
+    text-align: left;
+    font-family: Alexandria;
+    font-weight: 400;
+    font-style: Regular;
+    font-size: 14px;
+    leading-trim: NONE;
+    line-height: 140%;
+    letter-spacing: 0%;
+    color: #484848;
+  }
+
+  .contact--form-details input,
+  .contact--form-details textarea {
+    border: 1px solid #ccc;
+    padding: 14px;
+    font-size: 15px;
+    border-radius: 3px;
+    outline: none;
+    transition: border-color 0.3s ease;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  .contact--form-details input:focus,
+  .contact--form-details textarea:focus {
+    border-color: #9c27b0;
+  }
+
+  .contact--half {
+    width: 307px;
+    gap: 4px;
+  }
+
+  .contact--full {
+    width: 100%;
+  }
+
+  textarea#{{ form_id }}-contact_textarea {
+    min-height: 160px;
+    max-height: 192px;
+    resize: vertical;
+  }
+
+  .contact--form-submit button {
+    width: 100%;
+    background-color: #A54399;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    border: none;
+    padding: 16px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    margin-top: 15px;
+    text-transform: capitalize;
+    letter-spacing: 0.5px;
+  }
+.contact--form-submit button:hover{
+  background-color: #A54399;
+    color: #fff;
+}
+
+  /* ========== MOBILE RESPONSIVE STYLES ========== */
+  @media (max-width: 768px) {
+
+    .contact--form-details {
+      flex-direction: column;
+      gap: 20px;
+    }
+    .contact--header{
+      width: 327px;
+    }
+    .contact--half {
+      width: 100% !important;
+    }
+
+    .contact--form-details input,
+    .contact--form-details textarea {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .contact--wrapper {
+      padding: 20px;
+    }
+
+    .contact--form-submit button {
+      width: 100%;
+      background-color: #A54399;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 500;
+      border: none;
+      padding: 14px;
+      border-radius: 3px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+  }
+</style>
+
+<div
+  class="contact--root"
+  data-section-id="{{ section.id }}"
+  data-background-color="{{ bg_color }}"
+  data-border="{{ border }}"
+  data-container-width="{{ container_width }}"
+  data-mobile-spacing-above="{{ mobile_spacing_above }}"
+  data-mobile-spacing-below="{{ mobile_spacing_below }}"
+  data-outer-background="{{ outer_background }}"
+  {% if white_text %}
+    data-text-color="white"
+  {% endif %}
+  data-spacing-above="{{ spacing_above }}"
+  data-spacing-below="{{ spacing_below }}"
+>
+  <div class="contact--wrapper">
+    <div class="contact--header" data-text-alignment="{{ heading_alignment }}">
+      <h2 class="contact--title">STILL GOT QUESTIONS?</h2>
+      <p class="contact--subtitle">
+        We’re here to help. Fill out the form below and we’ll get back to you as soon as we can - usually within 24 to 48 business hours.
+      </p>
+    </div>
+
+    <div class="contact--container">
+      <div class="contact--right-column">
+        {%- form 'contact', id: form_id -%}
+          <div class="contact--form-details">
+            <div class="contact--form-group contact--half">
+              <label for="{{ form_id }}-contact_name">Name*</label>
+              <input
+                id="{{ form_id }}-contact_name"
+                type="text"
+                name="contact[name]"
+                value="{{ contact.fields.name }}"
+                required
+                autocomplete="name"
+              />
+            </div>
+
+            <div class="contact--form-group contact--half">
+              <label for="{{ form_id }}-contact_email">Email*</label>
+              <input
+                id="{{ form_id }}-contact_email"
+                type="email"
+                name="contact[email]"
+                value="{{ contact.fields.email }}"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="contact--form-group contact--half">
+              <label for="{{ form_id }}-contact_phone">Phone Number</label>
+              <input
+                id="{{ form_id }}-contact_phone"
+                type="text"
+                name="contact[phone]"
+              />
+            </div>
+
+            <div class="contact--form-group contact--half">
+              <label for="{{ form_id }}-contact_order">Order Number</label>
+              <input
+                id="{{ form_id }}-contact_order"
+                type="text"
+                name="contact[order]"
+              />
+            </div>
+
+            <div class="contact--form-group contact--full">
+              <label for="{{ form_id }}-contact_textarea">Message*</label>
+              <textarea
+                id="{{ form_id }}-contact_textarea"
+                name="contact[body]"
+                required
+              >{{ contact.fields.body }}</textarea>
+            </div>
+          </div>
+
+          <div class="contact--form-submit">
+            <button type="submit"
+              value="{{ contact_button_t }}"
+              data-item="button"
+              data-text="{{- contact_button_t -}}"
+            >Send Message</button>
+          </div>
+
+          {%- if form.posted_successfully? -%}
+            <script>window.location.hash = '#feedback-bar--contact-form';</script>
+          {%- endif -%}
+
+          <div data-item="hidden-text">
+            {{ shopify_disclaimer_t }}
+          </div>
+        {%- endform -%}
+
+        {%- liquid
+          if show_social_sharing
+            render 'social-icons', type: 'follow', align: 'center'
+          endif
+        -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Contact form",
+  "class": "section--contact-form",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Style and layout"
+    },
+    {
+      "id": "border",
+      "label": "Border",
+      "type": "select",
+      "options": [
+        { "label": "Top", "value": "top" },
+        { "label": "Bottom", "value": "bottom" },
+        { "label": "Both", "value": "both" },
+        { "label": "None", "value": "none" }
+      ],
+      "default": "none"
+    },
+    {
+      "id": "spacing-above",
+      "label": "Spacing above",
+      "type": "select",
+      "options": [
+        { "label": "None", "value": "none" },
+        { "label": "Half", "value": "half" },
+        { "label": "Full", "value": "full" }
+      ],
+      "default": "full"
+    },
+    {
+      "id": "spacing-below",
+      "label": "Spacing below",
+      "type": "select",
+      "options": [
+        { "label": "None", "value": "none" },
+        { "label": "Half", "value": "half" },
+        { "label": "Full", "value": "full" }
+      ],
+      "default": "full"
+    },
+    {
+      "id": "background-color",
+      "label": "Background color",
+      "type": "select",
+      "options": [
+        { "label": "None", "value": "none" },
+        { "label": "Light", "value": "light" },
+        { "label": "Dark", "value": "dark" },
+        { "label": "Accent 1", "value": "accent-1" },
+        { "label": "Accent 2", "value": "accent-2" }
+      ],
+      "default": "none"
+    },
+    {
+      "id": "outer-background",
+      "label": "Outer background",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "id": "white-text",
+      "label": "Use white text color",
+      "type": "checkbox",
+      "default": false
+    },
+    {
+      "id": "container-width",
+      "label": "Maximum width of container",
+      "type": "select",
+      "options": [
+        { "label": "Extra small", "value": "1" },
+        { "label": "Small", "value": "2" },
+        { "label": "Medium", "value": "3" },
+        { "label": "Large", "value": "4" }
+      ],
+      "default": "3"
+    },
+    {
+      "id": "show-social-sharing",
+      "label": "Show social sharing",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Mobile"
+    },
+    {
+      "id": "mobile-spacing-above",
+      "label": "Spacing above",
+      "type": "select",
+      "options": [
+        { "label": "None", "value": "none" },
+        { "label": "Half", "value": "half" },
+        { "label": "Full", "value": "full" }
+      ],
+      "default": "half"
+    },
+    {
+      "id": "mobile-spacing-below",
+      "label": "Spacing below",
+      "type": "select",
+      "options": [
+        { "label": "None", "value": "none" },
+        { "label": "Half", "value": "half" },
+        { "label": "Full", "value": "full" }
+      ],
+      "default": "half"
+    }
+  ],
+  "presets": [
+    { "name": "Contact form" }
+  ],
+  "disabled_on": {
+    "groups": ["aside"]
+  }
+}
+{% endschema %}

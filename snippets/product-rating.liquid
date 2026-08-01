@@ -1,0 +1,81 @@
+{%- liquid
+  assign reviews = product.metafields.reviews
+  assign rating_value = reviews.rating.value.rating | default: 0 | plus: 0
+  assign rating_max = reviews.rating.value.scale_max | default: 5 | plus: 0
+  assign rating_count = reviews.rating_count | default: 0 | plus: 0
+  
+  # Ensure we have valid numbers
+  if rating_value > rating_max
+    assign rating_value = rating_max
+  endif
+  
+  # Calculate star types
+  assign full_stars_count = rating_value | floor
+  assign decimal_value = rating_value | minus: full_stars_count
+  
+  # Determine if we show half star
+  assign show_half_star = false
+  if decimal_value >= 0.25 and decimal_value <= 0.75
+    assign show_half_star = true
+  elsif decimal_value > 0.75
+    assign full_stars_count = full_stars_count | plus: 1
+  endif
+  
+  # Calculate empty stars
+  assign total_stars_used = full_stars_count
+  if show_half_star
+    assign total_stars_used = total_stars_used | plus: 1
+  endif
+  
+  assign empty_stars_count = rating_max | minus: total_stars_used
+  if empty_stars_count < 0
+    assign empty_stars_count = 0
+  endif
+-%}
+
+{%- if reviews.rating.value != blank and rating_count > 0 -%}
+  <div class="product-rating--root" data-count="{{ rating_count }}">
+    <div class="product-rating--stars" style="display: flex; gap: 2px; align-items: center;">
+      {%- comment -%} Full stars {%- endcomment -%}
+      {%- if full_stars_count > 0 -%}
+        {%- for i in (1..full_stars_count) -%}
+          <span class="star-full">
+            <svg width="16" height="15" viewBox="0 0 16 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M7.6084 0L9.40451 5.52786H15.2169L10.5146 8.94427L12.3107 14.4721L7.6084 11.0557L2.90612 14.4721L4.70223 8.94427L-5.38826e-05 5.52786H5.81229L7.6084 0Z" fill="#A54399"/>
+</svg>
+
+          </span>
+        {%- endfor -%}
+      {%- endif -%}
+      
+      {%- comment -%} Half star {%- endcomment -%}
+      {%- if show_half_star -%}
+        <span class="star-half">
+          <svg width="16" height="15" viewBox="0 0 16 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M7.6084 0L9.40451 5.52786H15.2169L10.5146 8.94427L12.3107 14.4721L7.6084 11.0557L2.90612 14.4721L4.70223 8.94427L-5.38826e-05 5.52786H5.81229L7.6084 0Z" fill="#A54399"/>
+</svg>
+
+        </span>
+      {%- endif -%}
+      
+      {%- comment -%} Empty stars {%- endcomment -%}
+      {%- if empty_stars_count > 0 -%}
+        {%- for i in (1..empty_stars_count) -%}
+          <span class="star-empty">
+            <svg width="23" height="22" viewBox="0 0 23 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M11.4127 0L14.1068 8.2918H22.8253L15.7719 13.4164L18.4661 21.7082L11.4127 16.5836L4.35924 21.7082L7.0534 13.4164L-1.90735e-05 8.2918H8.71849L11.4127 0Z" fill="#E5E5E5"/>
+            </svg>
+          </span>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% comment %} <style>
+  .product-rating--stars .star-fill svg{
+    width: 16px !important;
+height: 16px !important;
+  }
+
+  </style> {% endcomment %}

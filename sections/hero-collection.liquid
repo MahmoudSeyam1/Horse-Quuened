@@ -1,0 +1,259 @@
+<section class="hero-collection">
+  <div class="hero-bg" 
+       style="position: relative; background-image: url({{ section.settings.background_image | image_url: width: 2000 }}); background-size: cover; background-position: center; min-height: 481px;">
+    
+    <!-- Black Overlay -->
+    <div class="hero-overlay"></div>
+
+    <!-- Breadcrumb -->
+    <div class="hero-breadcrumb">
+      <p>{{ section.settings.breadcrumb }}</p>
+    </div>
+
+    <!-- Center Content -->
+    <div class="hero-content">
+    <div class="head-subhead">
+          <h1>{{ section.settings.heading }}</h1>
+        <p class="hero-subtext">{{ section.settings.subtext }}</p>
+    </div>
+
+      <div class="hero-row">
+
+        <div class="hero-icons">
+          <div class="icon-item">
+            {{ section.settings.icon_1 }}
+            <span>{{ section.settings.icon_1_text }}</span>
+          </div>
+          <div class="icon-item">
+            {{ section.settings.icon_2 }}
+            <span>{{ section.settings.icon_2_text }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.hero-collection {
+  width: 100%;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  color: white;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.73);
+  z-index: 1;
+}
+
+.hero-breadcrumb {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  z-index: 2;
+}
+
+.hero-breadcrumb p {
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 1px;
+  color: white;
+  opacity: 0.8;
+  margin: 0;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 140px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+.head-subhead{
+    width:452px;
+}
+.hero-content h1 {
+  font-family: Alexandria;
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 140%;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.hero-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 60px;
+  flex-wrap: wrap;
+}
+
+.hero-subtext {
+  font-family: Alexandria;
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: center;
+  max-width: 452px;
+}
+
+.hero-icons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 499px;
+  gap: 80px;
+}
+
+.icon-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-item span {
+  font-family: Alexandria;
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+/* --- Responsive Fixes --- */
+@media (max-width: 1024px) {
+  .hero-content {
+    max-width: 700px;
+    padding: 120px 20px;
+  }
+
+  .hero-row {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .hero-icons {
+    flex-direction: row;
+    gap: 30px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-breadcrumb {
+    top: 20px;
+    left: 20px;
+  }
+
+  .hero-content {
+    max-width: 326px;
+    padding: 120px 16px;
+  }
+
+  .hero-content h1 {
+    font-size: 24px;
+  }
+
+  .hero-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .hero-icons {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .icon-item {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+.head-subhead{
+    width:326px;
+    }
+  .hero-content h1 {
+    font-size: 20px;
+    line-height: 130%;
+  }
+
+  .hero-subtext {
+    font-size: 14px;
+    line-height: 22px;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Hero Collection",
+  "settings": [
+    {
+      "type": "text",
+      "id": "breadcrumb",
+      "label": "Breadcrumb Text",
+      "default": "HOME / CROWN & MANE COLLECTION"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main Heading",
+      "default": "WHERE SHINY BUMS WEAR THE CROWN"
+    },
+    {
+      "type": "text",
+      "id": "subtext",
+      "label": "Subtext",
+      "default": "Simple, effective care for real horses who deserve the royal treatment."
+    },
+    {
+      "type": "html",
+      "id": "icon_1",
+      "label": "First Icon SVG",
+      "default": "<svg width='32' height='32' viewBox='0 0 32 32' fill='none' xmlns='http://www.w3.org/2000/svg'><circle cx='16' cy='16' r='15' stroke='white' stroke-width='2'/></svg>"
+    },
+    {
+      "type": "text",
+      "id": "icon_1_text",
+      "label": "First Icon Text",
+      "default": "Organic Ingredients"
+    },
+    {
+      "type": "html",
+      "id": "icon_2",
+      "label": "Second Icon SVG",
+      "default": "<svg width='32' height='32' viewBox='0 0 32 32' fill='none' xmlns='http://www.w3.org/2000/svg'><rect x='2' y='2' width='28' height='28' stroke='white' stroke-width='2'/></svg>"
+    },
+    {
+      "type": "text",
+      "id": "icon_2_text",
+      "label": "Second Icon Text",
+      "default": "Natural Ingredients"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background Image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Collection Default"
+    }
+  ]
+}
+{% endschema %}

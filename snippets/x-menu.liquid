@@ -1,0 +1,544 @@
+<x-menu-element
+  class="x-menu"
+  aria-hidden="false"
+  data-mq="medium-large"
+  style="--highlight-color:{{ highlight_color }};"
+>
+  <ul class="x-menu--level-1--container">
+    {%- comment -%} Level 1 {%- endcomment -%}
+    {%- assign list_lvl_1 = handle -%}
+    {%- for link_1 in linklists[list_lvl_1].links -%}
+      {%- liquid
+        assign menu_blocks = blank
+        assign current_menu_item = link_1.handle
+        assign menu_id = 'x-menu_' | append: current_menu_item
+
+        for block in blocks
+          assign block_menu_item = block.settings.menu-item | handleize
+          if block_menu_item == current_menu_item
+            capture menu_blocks
+              unless menu_blocks == blank
+                echo menu_blocks
+              endunless
+
+              render 'menu-block', menu_block: block, location: 'x-menu'
+            endcapture
+          endif
+        endfor
+
+        assign megamenu = false
+        if link_1.levels > 1 or menu_blocks != blank
+          assign megamenu = true
+        endif
+
+        assign has_menu = false
+        if link_1.links != blank or menu_blocks != blank
+          assign has_menu = true
+        endif
+
+        capture link_text
+          echo '<span class="x-menu--level-1--text">'
+            echo link_1.title
+            if has_menu
+              render 'icons', icon: 'chevron-down'
+            endif
+          echo '</span>'
+        endcapture
+      -%}
+
+      <li
+        class="x-menu--level-1--link"
+        data-depth="{{ link_1.levels | plus: 1 }}"
+        data-megamenu="{{ megamenu }}"
+        {% if highlight_item == current_menu_item %}
+          data-highlight="true"
+        {% endif %}
+      >
+        {%- if modal_item == current_menu_item -%}
+          <modal-trigger
+            data-id="header-modal"
+            data-item="nav-text"
+            tabindex="0"
+            aria-haspopup="true"
+            style="color:red;"
+          >
+            {{- link_text -}}
+          </modal-trigger>
+        {%- else -%}
+          <a
+            href="{{ link_1.url }}"
+            data-item="nav-text"
+            {% if has_menu %}
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="{{ menu_id }}"
+            {% endif %}
+          >
+            {{- link_text -}}
+          </a>
+        {%- endif -%}
+
+        {%- comment -%} Level 2 {%- endcomment -%}
+        {%- if has_menu -%}
+          {%- liquid
+            assign add_transition = false
+            if megamenu
+              unless settings.transitions--other
+                assign add_transition = true
+              endunless
+            endif
+          -%}
+
+          <div
+            class="x-menu--level-2--container"
+            id="{{ menu_id }}"
+            aria-hidden="true"
+            data-background-color="{{ bg_color }}"
+            data-megamenu="{{ megamenu }}"
+            data-text-color="{{ text_color }}"
+            {% if add_transition %}
+              data-transition-container="{{ menu_id }}"
+              data-transition-type="fade-in"
+              data-transition-cascade="horizontal"
+              data-transition-cascade-interval="200"
+            {% endif %}
+          >
+            {%- unless link_1.levels == 0 -%}
+              {%- liquid
+                assign list_lvl_2 = link_1.handle
+                assign single_parents = blank
+                assign multi_parents = blank
+              -%}
+
+              {%- for link_2 in linklists[list_lvl_2].links -%}
+                {%- capture multi_parents -%}
+                  {%- unless multi_parents == blank -%}
+                    {{- multi_parents -}}
+                  {%- endunless -%}
+
+                  {%- unless link_2.links == blank -%}
+                    <li class="x-menu--level-2--link">
+                      <a href="{{ link_2.url }}" data-item="nav-text">
+                        {{- link_2.title -}}
+                      </a>
+
+                      {%- comment -%} Level 3 {%- endcomment -%}
+                      {%- if link_2.links != blank -%}
+                        <ul class="x-menu--level-3--container">
+                          {%- assign list_lvl_3 = link_2.handle -%}
+                          {%- for link_3 in linklists[list_lvl_3].links -%}
+                            <li class="x-menu--level-3--link">
+                              <a href="{{ link_3.url }}" data-item="sub-nav-text">
+                                {{- link_3.title -}}
+                              </a>
+                            </li>
+                          {%- endfor -%}
+                        </ul>
+                      {%- endif -%}
+                      {%- comment -%} End Level 3 {%- endcomment -%}
+                    </li>
+                  {%- endunless -%}
+                {%- endcapture -%}
+
+                {%- capture single_parents -%}
+                  {%- unless single_parents == blank -%}
+                    {{- single_parents -}}
+                  {%- endunless -%}
+
+                  {%- if link_2.links == blank -%}
+                    <li class="x-menu--level-2--link">
+                      <a
+                        href="{{ link_2.url }}"
+                        data-item="{% unless megamenu %}sub-{% endunless %}nav-text"
+                      >
+                        {{- link_2.title -}}
+                      </a>
+                    </li>
+                  {%- endif -%}
+                {%- endcapture -%}
+              {%- endfor -%}
+
+              {%- unless single_parents == blank and multi_parents == blank -%}
+                <div class="x-menu--level-2--wrapper">
+                  {%- unless single_parents == blank -%}
+                    <ul
+                      class="x-menu--level-2--list-1"
+                      data-single-parents="true"
+                      {% if add_transition %}
+                        data-transition-item="{{ menu_id }}"
+                      {% endif %}
+                    >
+                      {{- single_parents -}}
+                    </ul>
+                  {%- endunless -%}
+
+                  {%- unless multi_parents == blank -%}
+                    <ul
+                      class="x-menu--level-2--list-2"
+                      {% if add_transition %}
+                        data-transition-item="{{ menu_id }}"
+                      {% endif %}
+                    >
+                      {{- multi_parents -}}
+                    </ul>
+                  {%- endunless -%}
+                </div>
+              {%- endunless -%}
+            {%- endunless -%}
+
+            {%- comment -%} FEATURED PRODUCTS WITH SMART FALLBACK {%- endcomment -%}
+            {%- assign wanted_handle = link_1.handle | default: 'shop-by-collection' -%}
+            {%- assign wanted_title_check = link_1.title | default: '' -%}
+            {%- assign wanted_title_check_down = wanted_title_check | downcase -%}
+
+            {%- comment -%} Start with the collection referenced by the menu handle {% endcomment -%}
+            {%- assign collection_obj = collections[wanted_handle] -%}
+            {%- if collection_obj != nil -%}
+              {%- assign available_products = collection_obj.products | where: "available", true -%}
+            {%- else -%}
+              {%- assign available_products = blank -%}
+            {%- endif -%}
+
+
+
+{%- comment -%} If the selected collection has no available products, try fallback handles {%- endcomment -%}
+{%- if available_products == blank or available_products.size == 0 -%}
+  {%- assign fallback_handles = 'shop-by-collection|frontpage|all' -%}
+  {%- assign fh_array = fallback_handles | split: '|' -%}
+  {%- assign found_collection = blank -%}
+  {%- for fh in fh_array -%}
+    {%- assign c = collections[fh] -%}
+    {%- if c != nil -%}
+      {%- assign c_av = c.products | where: "available", true -%}
+      {%- if c_av != blank and c_av.size > 0 -%}
+        {%- assign found_collection = c -%}
+        {%- assign available_products = c_av -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- if found_collection != blank -%}
+    {%- assign collection_obj = found_collection -%}
+  {%- endif -%}
+{%- endif -%}
+
+
+            {%- if collection_obj != nil -%}
+              {%- assign shown_products = available_products | slice: 0, 2 -%}
+            {%- else -%}
+              {%- assign shown_products = blank -%}
+            {%- endif -%}
+
+            <div class="x-menu--featured-products">
+              
+              {%- if shown_products != blank and shown_products.size > 0 -%}
+                <div class="featured-grid">
+                  {%- for product in shown_products -%}
+
+
+                    <div class="featured-card fallback-card">
+                      <a href="{{ product.url }}">
+                        <div class="fallback-image">
+                          {%- if product.featured_image -%}
+                            <img src="{{ product.featured_image | img_url: '219x246' }}" alt="{{ product.title }}">
+                          {%- endif -%}
+                        </div>
+                        <h2 class="fallback-title">{{ product.title }}</h2>
+                        <p class="fallback-variant">
+                            {{ product.variants.first.title }}
+                        </p>
+                        <p class="fallback-price">{{ product.price | money }}</p>
+                      </a>
+                    </div>
+                  {%- endfor -%}
+                </div>
+              
+              {%- endif -%}
+            </div>
+
+          </div>
+        {%- endif -%}
+        {%- comment -%} End Level 2 {%- endcomment -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</x-menu-element>
+
+
+
+
+<style>
+  .x-menu--level-1--container {
+    max-width: 1440px;
+  }
+
+  .x-menu--level-1--link a {
+ text-decoration: none;
+    color: #333;
+    font-weight: 500;
+    font-size: 16px;
+    display: flex;
+    align-items: start;
+    gap: 4px;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 0;
+  }
+
+  .x-menu--level-2--container {
+    width: 1440px;
+    flex-wrap: wrap;
+    padding-left: calc(var(--spacing--section--x) - var(--spacing--item));
+    padding-right: calc(var(--spacing--section--x) - var(--spacing--item));
+    inset-block-start: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    height: 523px;
+    border-width: 1px, 0px, 1px, 0px;
+    border-style: solid;
+    border-color: #E8E8E8;
+  }
+  /* Wrapper: flexible left columns, leave room for featured panel */
+  .x-menu--level-2--wrapper {
+    width: 479px;
+    height: 463px;
+    gap: 54px;
+    box-sizing: border-box;
+    text-align: left !important;
+    align-items: start;
+  }
+
+  /* Featured panel on the right */
+  .x-menu--featured-products {
+    width: 506px;
+    height: 388px;
+    gap: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center; /* center the products within the featured area */
+    box-sizing: border-box;
+  }
+
+  /* Grid inside featured panel: 2 product cards */
+  .featured-grid {
+    display: flex;
+    flex-direction: row;
+    justify-content: center; /* center the two cards */
+    align-items: flex-start;
+    gap: 24px;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Make both types of product cards use the same sizing + layout.
+     NOTE: fixed selector so it targets the element, not a nested element. */
+  .featured-card fallback-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    width: 241px !important;
+    height: 388px !important;
+    gap: 16px;
+    box-sizing: border-box;
+    text-align: center;
+  }
+.featured-card.fallback-card a{
+  align-items: center;
+}
+  .fallback-image {
+    width: 219px;
+    height: 246px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .fallback-image img {
+    width: 100%;
+    height: 100%;   
+    object-fit: cover;
+    display: block;
+  }
+
+  .fallback-title {
+    font-family: Alexandria;
+    font-weight: 300;
+    font-size: 14px;
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-align: center;
+    text-transform: uppercase;
+  display: block;               /* ensure block-level */
+  width: 197px !important;      /* keep your desired width */
+  white-space: normal !important;   /* allow wrapping */
+  word-wrap: break-word;        /* legacy */
+  overflow-wrap: break-word;    /* modern */
+  word-break: break-word;  
+  margin-top: 0;
+  }
+
+  .fallback-variant {
+    font-family: Alexandria;
+    font-weight: 300;
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .fallback-price {
+    color: #A54399;
+    font-family: Alexandria;
+    font-weight: 300;
+    font-size: 18px;
+    line-height: 1.4;
+    text-align: center;
+    text-transform: capitalize;
+  }
+
+  .x-menu--level-2--list-1 {
+    width: 506px;
+    height: 388px;
+    gap: 24px;
+    opacity: 1;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+  }
+
+  .x-menu--level-2--list-2 {
+    width: 479px;
+    height: 463px;
+    gap: 44px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    margin-top: 0;
+    box-sizing: border-box;
+  }
+
+  .x-menu--level-2--link  a {
+    text-decoration: none;
+font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 16px;
+leading-trim: NONE;
+line-height: 24px;
+letter-spacing: 0%;
+text-transform: uppercase;
+
+    text-align: left;
+    padding-left: 0;
+    margin-left: 0;
+    display: block;
+  }
+  .x-menu--level-3--link a:hover{
+    color: #A54399 !important;
+  }
+  .x-menu--level-3--container {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+
+  .x-menu--level-3--container:nth-child(1) { width: 174px; height: 245px; }
+  .x-menu--level-3--container:nth-child(1) a:last-child { border-bottom: 1px solid #000; }
+  .x-menu--level-3--container:nth-child(2) { width: 174px; height: 164px; }
+  .x-menu--level-3--container:nth-child(3) { width: 241px; height: 230px; }
+  .x-menu--level-3--container:nth-child(4) { width: 174px; height: 131px; }
+
+  .x-menu--level-3--link a:last-child {
+font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 12px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+
+
+  }
+
+  /* Responsive design */
+  @media (max-width: 1100px) {
+    .x-menu--level-2--container { padding: 20px 40px; height: auto; }
+    .x-menu--level-2--wrapper { max-width: calc(100% - 360px); }
+    .x-menu--featured-products { width: 360px; }
+  }
+
+  @media (max-width: 900px) {
+    .x-menu--level-2--container {
+      flex-direction: column;
+      padding: 20px;
+      height: auto;
+    }
+    .x-menu--level-2--wrapper {
+      max-width: 100%;
+      width: 100%;
+      flex-direction: column;
+    }
+    .x-menu--featured-products {
+      width: 100%;
+      margin-left: 0;
+      padding-top: 18px;
+    }
+    .featured-grid { flex-direction: column; gap: 18px; }
+    .x-menu--level-2--list-1,
+    .x-menu--level-2--list-2 { width: 100%; height: auto; display: block; }
+  }
+
+  @media (max-width: 480px) {
+    .featured-image-wrap { height: 120px; }
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  function initXMenuHover() {
+    const menuItems = document.querySelectorAll('.x-menu--level-1--link');
+
+    menuItems.forEach(item => {
+      const submenuId = item.querySelector('[aria-controls]')?.getAttribute('aria-controls');
+      const submenu = submenuId ? document.getElementById(submenuId) : null;
+
+      if (!submenu) return;
+
+      // Show submenu on hover
+      item.addEventListener('mouseenter', () => {
+        submenu.setAttribute('aria-hidden', 'false');
+        submenu.classList.add('is-open');
+      });
+
+      // Hide submenu when mouse leaves both item and submenu
+      const hideMenu = () => {
+        submenu.setAttribute('aria-hidden', 'true');
+        submenu.classList.remove('is-open');
+      };
+
+      item.addEventListener('mouseleave', (e) => {
+        // Wait a moment to check if mouse moved into submenu
+        setTimeout(() => {
+          if (!submenu.matches(':hover') && !item.matches(':hover')) {
+            hideMenu();
+          }
+        }, 200);
+      });
+
+      submenu.addEventListener('mouseleave', hideMenu);
+    });
+  }
+
+  // Run once on page load
+  initXMenuHover();
+
+  // Re-run after Shopify section reloads (important!)
+  document.addEventListener('shopify:section:load', initXMenuHover);
+});
+</script>

@@ -1,0 +1,230 @@
+{% doc %}
+  @prompt
+    a rolling banner 💜 The After-Work Kit: Cool down & care for tired legs | 20% OFF with code BDAY20 | Ends Aug 1st | Tap to shop https://horsequeened.com/collections/bundles-packs/products/%F0%9F%92%9C-the-after-work-kit
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-rolling-banner-{{ ai_gen_id }} {
+    background-color: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+    padding: {{ block.settings.padding }}px 0;
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+    width: 100%;
+  }
+
+  .ai-rolling-banner-content-{{ ai_gen_id }} {
+    display: inline-block;
+    animation: ai-rolling-banner-scroll-{{ ai_gen_id }} {{ block.settings.scroll_speed }}s linear infinite;
+    font-size: {{ block.settings.font_size }}px;
+    font-weight: {{ block.settings.font_weight }};
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .ai-rolling-banner-content-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.hover_color }};
+  }
+
+  .ai-rolling-banner-separator-{{ ai_gen_id }} {
+    margin: 0 {{ block.settings.separator_spacing }}px;
+    opacity: 0.7;
+  }
+
+  @keyframes ai-rolling-banner-scroll-{{ ai_gen_id }} {
+    0% {
+      transform: translateX(100%);
+    }
+    100% {
+      transform: translateX(-100%);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-rolling-banner-content-{{ ai_gen_id }} {
+      font-size: {{ block.settings.mobile_font_size }}px;
+    }
+    .ai-rolling-banner-{{ ai_gen_id }} {
+      padding: {{ block.settings.mobile_padding }}px 0;
+    }
+  }
+
+  .ai-rolling-banner-{{ ai_gen_id }}:hover .ai-rolling-banner-content-{{ ai_gen_id }} {
+    animation-play-state: paused;
+  }
+{% endstyle %}
+
+<div class="ai-rolling-banner-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  {% if block.settings.banner_link != blank %}
+    <a href="{{ block.settings.banner_link }}" class="ai-rolling-banner-content-{{ ai_gen_id }}">{% else %}
+    <div class="ai-rolling-banner-content-{{ ai_gen_id }}">
+  {% endif %}
+    
+    {% for i in (1..block.settings.repeat_count) %}
+      {{ block.settings.banner_text }}{% unless forloop.last %}
+        <span class="ai-rolling-banner-separator-{{ ai_gen_id }}">{{ block.settings.separator }}</span>
+      {% endunless %}
+    {% endfor %}
+    {% if block.settings.banner_link != blank %}
+    </a>
+  {% else %}
+    </div>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Rolling Banner",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "textarea",
+      "id": "banner_text",
+      "label": "Banner text",
+      "default": "💜 The After-Work Kit: Cool down & care for tired legs | 20% OFF with code BDAY20 | Ends Aug 1st | Tap to shop"
+    },
+    {
+      "type": "url",
+      "id": "banner_link",
+      "label": "Banner link"
+    },
+    {
+      "type": "text",
+      "id": "separator",
+      "label": "Separator",
+      "default": "•"
+    },
+    {
+      "type": "range",
+      "id": "repeat_count",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "label": "Repeat count",
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "range",
+      "id": "scroll_speed",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "s",
+      "label": "Scroll speed",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#772d8a"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "hover_color",
+      "label": "Hover color",
+      "default": "#c8b0eb"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_font_size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Mobile font size",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi-bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "500"
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "min": 8,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding",
+      "min": 6,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Mobile padding",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "separator_spacing",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "label": "Separator spacing",
+      "default": 30
+    }
+  ],
+  "presets": [
+    {
+      "name": "Rolling Banner"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}

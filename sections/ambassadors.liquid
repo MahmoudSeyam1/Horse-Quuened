@@ -1,0 +1,385 @@
+<!-- sections/ambassadors.liquid -->
+<div class="ambassadors-section">
+  <div class="container">
+    <div class="ambassadors-header">
+      <h2 class="section-heading">{{ section.settings.heading }}</h2>
+      <p class="section-subheading">{{ section.settings.subheading }}</p>
+    </div>
+    
+    <div class="ambassadors-grid">
+      {% for block in section.blocks %}
+        <div class="ambassador-item" {{ block.shopify_attributes }}>
+          <div class="ambassador-header">
+            {% if block.settings.ambassador_image %}
+              <div class="ambassador-image">
+                <img 
+                  src="{{ block.settings.ambassador_image | img_url: '96x96', crop: 'center' }}" 
+                  alt="{{ block.settings.ambassador_name }}" 
+                  loading="lazy"
+                  width="48"
+                  height="48"
+                  class="ambassador-img"
+                >
+              </div>
+            {% endif %}
+            <h3 class="ambassador-name">{{ block.settings.ambassador_name }}</h3>
+          </div>
+          <div class="ambassador-description">{{ block.settings.ambassador_description }}</div>
+        </div>
+      {% endfor %}
+    </div>
+    
+    {% if section.blocks.size > 3 %}
+    <div class="ambassadors-navigation">
+      <button class="nav-button prev-button" aria-label="Previous ambassadors">
+        <svg width="9" height="15" viewBox="0 0 9 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M7.67871 0.5L0.707031 7.47185L7.67871 14.4435" stroke="#B3B3B3" stroke-linecap="round"/>
+</svg>
+      </button>
+
+      <button class="nav-button next-button" aria-label="Next ambassadors">
+        <svg width="9" height="15" viewBox="0 0 9 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M0.5 14.4436L7.47168 7.47175L0.500001 0.500072" stroke="#B3B3B3" stroke-linecap="round"/>
+</svg>
+      </button>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  .ambassadors-section {
+    padding: 60px 20px;
+    background-color: {{ section.settings.background_color }};
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  
+  .container {
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  
+  .ambassadors-header {
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+  }
+  
+  .section-heading {
+font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 20px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+text-transform: capitalize;
+
+  }
+  
+  .section-subheading {
+font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 16px;
+leading-trim: NONE;
+line-height: 24px;
+letter-spacing: 0%;
+color: #B3B3B3;
+  }
+  
+  .ambassadors-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    overflow-y: hidden;
+  }
+  
+  .ambassador-item {
+    text-align: left;
+        width: 422px;
+        height: 304px;
+  }
+  
+  .ambassador-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  
+  .ambassador-image {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #f5f5f5;
+  }
+  
+  .ambassador-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .ambassador-name {
+font-family: Alexandria;
+font-weight: 700;
+font-style: Bold;
+font-size: 18px;
+leading-trim: NONE;
+line-height: 24px;
+letter-spacing: 0%;
+text-transform: uppercase;
+  }
+  
+  .ambassador-description {
+font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 16px;
+leading-trim: NONE;
+line-height: 24px;
+letter-spacing: 0%;
+
+  }
+  
+  .ambassador-description p {
+    margin: 0;
+  }
+  
+  .ambassadors-navigation {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 40px;
+  }
+  
+  .nav-button {
+    background: transparent;
+    border: 1px solid {{ section.settings.button_color }};
+    color: #B3B3B3;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .nav-button:hover {
+    background: #A54399;
+    color: white;
+  }
+  
+  .nav-button svg {
+    width: 20px;
+    height: 20px;
+  }
+  
+  @media (max-width: 768px) {
+    .ambassadors-grid {
+      display: flex;
+      flex-direction: row;
+      gap: 24px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 10px 0 20px;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+    
+    .ambassadors-grid::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .ambassador-item {
+      flex: 0 0 85%;
+      scroll-snap-align: start;
+      min-width: 0;
+    }
+    
+    .ambassadors-header {
+      margin-bottom: 32px;
+    }
+    
+    .ambassadors-section {
+      padding: 40px 20px;
+    }
+    
+    .ambassadors-navigation {
+      display: none;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const ambassadorItems = document.querySelectorAll('.ambassador-item');
+  const prevButton = document.querySelector('.prev-button');
+  const nextButton = document.querySelector('.next-button');
+  
+  if (ambassadorItems.length > 3 && prevButton && nextButton) {
+    let currentIndex = 0;
+    const itemsPerView = 3;
+    const totalItems = ambassadorItems.length;
+    
+    function updateVisibility() {
+      ambassadorItems.forEach((item, index) => {
+        if (index >= currentIndex && index < currentIndex + itemsPerView) {
+          item.style.display = 'block';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+      
+      // Update button states
+      prevButton.disabled = currentIndex === 0;
+      nextButton.disabled = currentIndex >= totalItems - itemsPerView;
+    }
+    
+    function navigate(direction) {
+      if (direction === 'next' && currentIndex < totalItems - itemsPerView) {
+        currentIndex++;
+      } else if (direction === 'prev' && currentIndex > 0) {
+        currentIndex--;
+      }
+      updateVisibility();
+    }
+    
+    prevButton.addEventListener('click', () => navigate('prev'));
+    nextButton.addEventListener('click', () => navigate('next'));
+    
+    // Initialize
+    updateVisibility();
+    
+    // Handle responsive behavior
+    function handleResize() {
+      if (window.innerWidth <= 768) {
+        // Show all items on mobile
+        ambassadorItems.forEach(item => {
+          item.style.display = 'block';
+        });
+        prevButton.style.display = 'none';
+        nextButton.style.display = 'none';
+      } else {
+        prevButton.style.display = 'flex';
+        nextButton.style.display = 'flex';
+        updateVisibility();
+      }
+    }
+    
+    window.addEventListener('resize', handleResize);
+    handleResize();
+  }
+});
+</script>
+
+{% schema %}
+{
+  "name": "Our Ambassadors",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Our Ambassadors"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "They represent what Horse Queened is all about: real riders, real results, and horses who shine under their care."
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Button Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Button Color",
+      "default": "#000000"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "rider",
+      "name": "Ambassador Rider",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "ambassador_image",
+          "label": "Rider Image"
+        },
+        {
+          "type": "text",
+          "id": "ambassador_name",
+          "label": "Rider Name",
+          "default": "Rider Name"
+        },
+        {
+          "type": "richtext",
+          "id": "ambassador_description",
+          "label": "Rider Description",
+          "default": "<p>Description about the rider and their achievements.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Our Ambassadors",
+      "category": "Custom Sections",
+      "blocks": [
+        {
+          "type": "rider",
+          "settings": {
+            "ambassador_name": "GEMMA PLUCKROSE",
+            "ambassador_description": "<p>Our youngest sponsored rider, Gemma is a total dynamo. She and Banjo fly through barrels with fearless energy - and she brings the same spark to everything she does. Her tips, videos, and cheeky grin have made her a crowd favourite and a true Horse Queened star.</p>"
+          }
+        },
+        {
+          "type": "rider",
+          "settings": {
+            "ambassador_name": "MATILDA PRITCHARD",
+            "ambassador_description": "<p>Don't let her age fool you - Matilda is all speed, spirit, and determination in the arena. She's a young rider with serious grit and deep care for her horses. She competes confidently with the adults and holds her own like a pro. We're stoked to have her on the team.</p>"
+          }
+        },
+        {
+          "type": "rider",
+          "settings": {
+            "ambassador_name": "ELLEY MAY ADAMS",
+            "ambassador_description": "<p>Elley May is grace and guts rolled into one powerhouse rider. She brings a calm confidence to the barrels and a deep connection with her horses. She knows what good care looks like - and she makes it look effortless.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

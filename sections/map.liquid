@@ -1,0 +1,616 @@
+{%- liquid
+  assign address_1 = section.settings.address_1
+  assign address_2 = section.settings.address_2
+  assign address_3 = section.settings.address_3
+
+  assign phone_1 = section.settings.phone_1
+  assign email_1 = section.settings.email_1
+  assign link_1 = section.settings.link_1
+  assign instagram_1 = section.settings.instagram_1
+
+  assign phone_2 = section.settings.phone_2
+  assign email_2 = section.settings.email_2
+  assign link_2 = section.settings.link_2
+  assign instagram_2 = section.settings.instagram_2
+
+  assign phone_3 = section.settings.phone_3 
+  assign email_3 = section.settings.email_3 
+  assign link_3 = section.settings.link_3 
+  assign instagram_3 = section.settings.instagram_3 
+
+  assign api_key = section.settings.api-key
+  assign heading = section.settings.heading | escape
+  assign map_address = section.settings.map-address
+  assign map_address_format = map_address | replace: ', ', ' ' | replace: ' ', '+'
+  assign map_link = 'https://google.com/maps/place/' | append: map_address_format
+-%}
+
+  {%- capture image -%}
+    {%- if section.settings.image == blank -%}
+      {%- render 'placeholder', type: 'lifestyle', aspect_ratio: 1.5, placeholder_index: 2 -%}
+    {%- else -%}
+      {{-
+        section.settings.image |
+        image_url: width: section.settings.image.width |
+        image_tag:
+          widths: "300, 500, 800, 1000, 1200, 1500, 1800, 2100, 2400, 3000",
+          sizes: 'calc(100vw - 300px)'
+      -}}
+    {%- endif -%}
+  {%- endcapture -%}
+
+<div class="map--heading">
+  <h2>{{ heading }}</h2>
+</div>
+
+<div class="map--wrapper"
+      data-api-key="{{ api_key }}"
+
+    >
+  <!-- LEFT SIDE: STORE LIST -->
+  <div class="map--info">
+    <div class="store-card active" data-store="1">
+      <h3>Store 1</h3>
+      <p>{{ address_1 }}</p>
+      <p>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18.3332 14.1V16.6C18.3341 16.8321 18.2866 17.0618 18.1936 17.2745C18.1006 17.4871 17.9643 17.678 17.7933 17.8349C17.6222 17.9918 17.4203 18.1112 17.2005 18.1856C16.9806 18.26 16.7477 18.2876 16.5165 18.2667C13.9522 17.988 11.489 17.1118 9.32486 15.7083C7.31139 14.4289 5.60431 12.7218 4.32486 10.7083C2.91651 8.53435 2.04007 6.05917 1.76653 3.48334C1.7457 3.2529 1.77309 3.02064 1.84695 2.80136C1.9208 2.58208 2.03951 2.38058 2.1955 2.20969C2.3515 2.0388 2.54137 1.90227 2.75302 1.80878C2.96468 1.71529 3.19348 1.66689 3.42486 1.66668H5.92486C6.32928 1.6627 6.72136 1.80591 7.028 2.06962C7.33464 2.33333 7.53493 2.69955 7.59153 3.10001C7.69705 3.90006 7.89274 4.68562 8.17486 5.44168C8.28698 5.73995 8.31125 6.0641 8.24478 6.37574C8.17832 6.68738 8.02392 6.97344 7.79986 7.20001L6.74153 8.25834C7.92783 10.3446 9.65524 12.072 11.7415 13.2583L12.7999 12.2C13.0264 11.976 13.3125 11.8216 13.6241 11.7551C13.9358 11.6886 14.2599 11.7129 14.5582 11.825C15.3143 12.1071 16.0998 12.3028 16.8999 12.4083C17.3047 12.4655 17.6744 12.6693 17.9386 12.9813C18.2029 13.2932 18.3433 13.6913 18.3332 14.1Z" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+            {{ phone_1 }}
+      </p>
+      <p>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3.33464 3.33331H16.668C17.5846 3.33331 18.3346 4.08331 18.3346 4.99998V15C18.3346 15.9166 17.5846 16.6666 16.668 16.6666H3.33464C2.41797 16.6666 1.66797 15.9166 1.66797 15V4.99998C1.66797 4.08331 2.41797 3.33331 3.33464 3.33331Z" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18.3346 5L10.0013 10.8333L1.66797 5" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+            {{ email_1 }}
+      </p>
+      <p>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8.33203 10.8333C8.68991 11.3118 9.1465 11.7077 9.67082 11.9941C10.1952 12.2806 10.775 12.4509 11.3709 12.4936C11.9669 12.5363 12.565 12.4503 13.1248 12.2415C13.6846 12.0327 14.193 11.7059 14.6154 11.2833L17.1154 8.78335C17.8744 7.9975 18.2943 6.94499 18.2848 5.85251C18.2753 4.76002 17.8371 3.71497 17.0646 2.94243C16.2921 2.1699 15.247 1.7317 14.1545 1.7222C13.062 1.71271 12.0095 2.13269 11.2237 2.89168L9.79036 4.31668" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M11.6659 9.16665C11.308 8.68821 10.8514 8.29233 10.3271 8.00587C9.80274 7.7194 9.22293 7.54905 8.62698 7.50637C8.03103 7.46369 7.43287 7.54968 6.87307 7.7585C6.31327 7.96732 5.80493 8.29409 5.38252 8.71665L2.88252 11.2167C2.12353 12.0025 1.70355 13.055 1.71305 14.1475C1.72254 15.24 2.16075 16.285 2.93328 17.0576C3.70581 17.8301 4.75087 18.2683 5.84335 18.2778C6.93584 18.2873 7.98835 17.8673 8.77419 17.1083L10.1992 15.6833" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+          {{ link_1  }}
+      </p>
+      <p>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14.168 1.66669H5.83464C3.53345 1.66669 1.66797 3.53217 1.66797 5.83335V14.1667C1.66797 16.4679 3.53345 18.3334 5.83464 18.3334H14.168C16.4692 18.3334 18.3346 16.4679 18.3346 14.1667V5.83335C18.3346 3.53217 16.4692 1.66669 14.168 1.66669Z" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M13.3337 9.47501C13.4366 10.1685 13.3181 10.8769 12.9952 11.4992C12.6723 12.1215 12.1614 12.6262 11.5351 12.9414C10.9088 13.2566 10.1991 13.3663 9.5069 13.255C8.81468 13.1436 8.17521 12.8167 7.67944 12.321C7.18367 11.8252 6.85685 11.1857 6.74546 10.4935C6.63408 9.8013 6.74379 9.09159 7.05901 8.46532C7.37423 7.83905 7.8789 7.32812 8.50123 7.00521C9.12356 6.68229 9.83187 6.56383 10.5254 6.66667C11.2328 6.77158 11.8878 7.10123 12.3935 7.60693C12.8992 8.11263 13.2288 8.76757 13.3337 9.47501Z" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14.582 5.41669H14.5904" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+          {{ instagram_1 }}
+      </p>
+      <div class="card-circle active"></div>
+    </div>
+
+    <div class="store-card" data-store="2">
+      <h3>Store 2</h3>
+      <p>{{ address_2 }}</p>
+      <p>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18.3332 14.1V16.6C18.3341 16.8321 18.2866 17.0618 18.1936 17.2745C18.1006 17.4871 17.9643 17.678 17.7933 17.8349C17.6222 17.9918 17.4203 18.1112 17.2005 18.1856C16.9806 18.26 16.7477 18.2876 16.5165 18.2667C13.9522 17.988 11.489 17.1118 9.32486 15.7083C7.31139 14.4289 5.60431 12.7218 4.32486 10.7083C2.91651 8.53435 2.04007 6.05917 1.76653 3.48334C1.7457 3.2529 1.77309 3.02064 1.84695 2.80136C1.9208 2.58208 2.03951 2.38058 2.1955 2.20969C2.3515 2.0388 2.54137 1.90227 2.75302 1.80878C2.96468 1.71529 3.19348 1.66689 3.42486 1.66668H5.92486C6.32928 1.6627 6.72136 1.80591 7.028 2.06962C7.33464 2.33333 7.53493 2.69955 7.59153 3.10001C7.69705 3.90006 7.89274 4.68562 8.17486 5.44168C8.28698 5.73995 8.31125 6.0641 8.24478 6.37574C8.17832 6.68738 8.02392 6.97344 7.79986 7.20001L6.74153 8.25834C7.92783 10.3446 9.65524 12.072 11.7415 13.2583L12.7999 12.2C13.0264 11.976 13.3125 11.8216 13.6241 11.7551C13.9358 11.6886 14.2599 11.7129 14.5582 11.825C15.3143 12.1071 16.0998 12.3028 16.8999 12.4083C17.3047 12.4655 17.6744 12.6693 17.9386 12.9813C18.2029 13.2932 18.3433 13.6913 18.3332 14.1Z" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+            {{ phone_2 }}
+      </p>
+      <p>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3.33464 3.33331H16.668C17.5846 3.33331 18.3346 4.08331 18.3346 4.99998V15C18.3346 15.9166 17.5846 16.6666 16.668 16.6666H3.33464C2.41797 16.6666 1.66797 15.9166 1.66797 15V4.99998C1.66797 4.08331 2.41797 3.33331 3.33464 3.33331Z" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18.3346 5L10.0013 10.8333L1.66797 5" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+            {{ email_2 }}
+      </p>
+      <p>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8.33203 10.8333C8.68991 11.3118 9.1465 11.7077 9.67082 11.9941C10.1952 12.2806 10.775 12.4509 11.3709 12.4936C11.9669 12.5363 12.565 12.4503 13.1248 12.2415C13.6846 12.0327 14.193 11.7059 14.6154 11.2833L17.1154 8.78335C17.8744 7.9975 18.2943 6.94499 18.2848 5.85251C18.2753 4.76002 17.8371 3.71497 17.0646 2.94243C16.2921 2.1699 15.247 1.7317 14.1545 1.7222C13.062 1.71271 12.0095 2.13269 11.2237 2.89168L9.79036 4.31668" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M11.6659 9.16665C11.308 8.68821 10.8514 8.29233 10.3271 8.00587C9.80274 7.7194 9.22293 7.54905 8.62698 7.50637C8.03103 7.46369 7.43287 7.54968 6.87307 7.7585C6.31327 7.96732 5.80493 8.29409 5.38252 8.71665L2.88252 11.2167C2.12353 12.0025 1.70355 13.055 1.71305 14.1475C1.72254 15.24 2.16075 16.285 2.93328 17.0576C3.70581 17.8301 4.75087 18.2683 5.84335 18.2778C6.93584 18.2873 7.98835 17.8673 8.77419 17.1083L10.1992 15.6833" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+          {{ link_2 }}
+      </p>
+      <p>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14.168 1.66669H5.83464C3.53345 1.66669 1.66797 3.53217 1.66797 5.83335V14.1667C1.66797 16.4679 3.53345 18.3334 5.83464 18.3334H14.168C16.4692 18.3334 18.3346 16.4679 18.3346 14.1667V5.83335C18.3346 3.53217 16.4692 1.66669 14.168 1.66669Z" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M13.3337 9.47501C13.4366 10.1685 13.3181 10.8769 12.9952 11.4992C12.6723 12.1215 12.1614 12.6262 11.5351 12.9414C10.9088 13.2566 10.1991 13.3663 9.5069 13.255C8.81468 13.1436 8.17521 12.8167 7.67944 12.321C7.18367 11.8252 6.85685 11.1857 6.74546 10.4935C6.63408 9.8013 6.74379 9.09159 7.05901 8.46532C7.37423 7.83905 7.8789 7.32812 8.50123 7.00521C9.12356 6.68229 9.83187 6.56383 10.5254 6.66667C11.2328 6.77158 11.8878 7.10123 12.3935 7.60693C12.8992 8.11263 13.2288 8.76757 13.3337 9.47501Z" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14.582 5.41669H14.5904" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+          {{ instagram_2 }}
+      </p>
+      <div class="card-circle"></div>
+    </div>
+
+    <div class="store-card" data-store="3">
+      <h3>Store 3</h3>
+      <p>{{ address_3 }}</p>
+      <p>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18.3332 14.1V16.6C18.3341 16.8321 18.2866 17.0618 18.1936 17.2745C18.1006 17.4871 17.9643 17.678 17.7933 17.8349C17.6222 17.9918 17.4203 18.1112 17.2005 18.1856C16.9806 18.26 16.7477 18.2876 16.5165 18.2667C13.9522 17.988 11.489 17.1118 9.32486 15.7083C7.31139 14.4289 5.60431 12.7218 4.32486 10.7083C2.91651 8.53435 2.04007 6.05917 1.76653 3.48334C1.7457 3.2529 1.77309 3.02064 1.84695 2.80136C1.9208 2.58208 2.03951 2.38058 2.1955 2.20969C2.3515 2.0388 2.54137 1.90227 2.75302 1.80878C2.96468 1.71529 3.19348 1.66689 3.42486 1.66668H5.92486C6.32928 1.6627 6.72136 1.80591 7.028 2.06962C7.33464 2.33333 7.53493 2.69955 7.59153 3.10001C7.69705 3.90006 7.89274 4.68562 8.17486 5.44168C8.28698 5.73995 8.31125 6.0641 8.24478 6.37574C8.17832 6.68738 8.02392 6.97344 7.79986 7.20001L6.74153 8.25834C7.92783 10.3446 9.65524 12.072 11.7415 13.2583L12.7999 12.2C13.0264 11.976 13.3125 11.8216 13.6241 11.7551C13.9358 11.6886 14.2599 11.7129 14.5582 11.825C15.3143 12.1071 16.0998 12.3028 16.8999 12.4083C17.3047 12.4655 17.6744 12.6693 17.9386 12.9813C18.2029 13.2932 18.3433 13.6913 18.3332 14.1Z" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+            {{ phone_3 }}
+      </p>
+      <p>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3.33464 3.33331H16.668C17.5846 3.33331 18.3346 4.08331 18.3346 4.99998V15C18.3346 15.9166 17.5846 16.6666 16.668 16.6666H3.33464C2.41797 16.6666 1.66797 15.9166 1.66797 15V4.99998C1.66797 4.08331 2.41797 3.33331 3.33464 3.33331Z" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18.3346 5L10.0013 10.8333L1.66797 5" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+            {{ email_3 }}
+      </p>
+      <p>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8.33203 10.8333C8.68991 11.3118 9.1465 11.7077 9.67082 11.9941C10.1952 12.2806 10.775 12.4509 11.3709 12.4936C11.9669 12.5363 12.565 12.4503 13.1248 12.2415C13.6846 12.0327 14.193 11.7059 14.6154 11.2833L17.1154 8.78335C17.8744 7.9975 18.2943 6.94499 18.2848 5.85251C18.2753 4.76002 17.8371 3.71497 17.0646 2.94243C16.2921 2.1699 15.247 1.7317 14.1545 1.7222C13.062 1.71271 12.0095 2.13269 11.2237 2.89168L9.79036 4.31668" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M11.6659 9.16665C11.308 8.68821 10.8514 8.29233 10.3271 8.00587C9.80274 7.7194 9.22293 7.54905 8.62698 7.50637C8.03103 7.46369 7.43287 7.54968 6.87307 7.7585C6.31327 7.96732 5.80493 8.29409 5.38252 8.71665L2.88252 11.2167C2.12353 12.0025 1.70355 13.055 1.71305 14.1475C1.72254 15.24 2.16075 16.285 2.93328 17.0576C3.70581 17.8301 4.75087 18.2683 5.84335 18.2778C6.93584 18.2873 7.98835 17.8673 8.77419 17.1083L10.1992 15.6833" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+          {{ link_3  }}
+      </p>
+      <p>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14.168 1.66669H5.83464C3.53345 1.66669 1.66797 3.53217 1.66797 5.83335V14.1667C1.66797 16.4679 3.53345 18.3334 5.83464 18.3334H14.168C16.4692 18.3334 18.3346 16.4679 18.3346 14.1667V5.83335C18.3346 3.53217 16.4692 1.66669 14.168 1.66669Z" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M13.3337 9.47501C13.4366 10.1685 13.3181 10.8769 12.9952 11.4992C12.6723 12.1215 12.1614 12.6262 11.5351 12.9414C10.9088 13.2566 10.1991 13.3663 9.5069 13.255C8.81468 13.1436 8.17521 12.8167 7.67944 12.321C7.18367 11.8252 6.85685 11.1857 6.74546 10.4935C6.63408 9.8013 6.74379 9.09159 7.05901 8.46532C7.37423 7.83905 7.8789 7.32812 8.50123 7.00521C9.12356 6.68229 9.83187 6.56383 10.5254 6.66667C11.2328 6.77158 11.8878 7.10123 12.3935 7.60693C12.8992 8.11263 13.2288 8.76757 13.3337 9.47501Z" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14.582 5.41669H14.5904" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+          {{ instagram_3 }}
+      </p>
+      <div class="card-circle"></div>
+    </div>
+
+    <div class="map--open-maps-link">
+    </div>
+  </div>
+  
+  <!-- RIGHT SIDE: IMAGE / MAP -->
+  <div class="map--media">
+    <div class="map--image">
+      <a href="{{ map_link }}" target="_blank" rel="noreferrer">{{- image -}} </a>
+    </div>
+  </div>
+</div>
+
+<style>
+.map--wrapper {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 30px;
+}
+
+.map--info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 500px;
+  padding: 24px;
+  border-radius: 12px;
+}
+.map--heading h2{
+font-family: Alexandria;
+font-weight: 500;
+font-style: Medium;
+font-size: 32px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+text-align: center;
+vertical-align: middle;
+text-transform: uppercase;
+
+}
+.store-card {
+  background-color: transparent;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position:relative;
+  border-bottom: 1px solid #E8E8E8;
+}
+
+
+.store-card.active {
+  background-color: #E4CBE1;
+  transform: translateX(10px);
+  border-radius: 4px;
+}
+.store-card:hover{
+  background-color: #E4CBE1;
+}
+
+.store-card h3 {
+  margin: 0 0 6px;
+font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 20px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+text-transform: capitalize;
+
+}
+
+.store-card p {
+font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 14px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+vertical-align: middle;
+text-transform: uppercase;
+  padding-bottom: 5px;
+}
+.card-circle{
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width:16px;
+  height:16px;
+  color: #FFFFFF;
+  border-radius: 50%;
+}
+.store-card .card-circle.active{
+  background-color: #A54399 !important;
+}
+.map--media {
+  flex: 1;
+  min-width: 320px;
+  max-width: 800px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.map--image img {
+  width: 100%;
+  height: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+@media (max-width: 992px) {
+  .map--wrapper {
+    flex-direction: column-reverse;
+    align-items: center;
+  }
+
+  .map--info {
+    width: 90%;
+  }
+
+  .map--media {
+    width: 90%;
+  }
+  .map--image{
+    order: 1;
+  }
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const storeCards = document.querySelectorAll(".store-card");
+
+  storeCards.forEach(card => {
+    card.addEventListener("click", () => {
+      // remove previous actives
+      document.querySelectorAll(".card-circle").forEach(c => c.classList.remove("active"));
+      storeCards.forEach(c => c.classList.remove("active"));
+
+      // find the circle inside the clicked card
+      const circle = card.querySelector(".card-circle");
+      if (circle) circle.classList.add("active");
+
+      card.classList.add("active");
+    });
+  });
+});
+</script>
+
+
+
+
+{% schema %}
+  {
+    "name": "Map",
+    "class": "section--map",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Style and layout"
+      },
+      {
+        "id": "border",
+        "label": "Border",
+        "type": "select",
+        "options": [
+          {
+            "label": "Top",
+            "value": "top"
+          },
+          {
+            "label": "Bottom",
+            "value": "bottom"
+          },
+          {
+            "label": "Both",
+            "value": "both"
+          },
+          {
+            "label": "None",
+            "value": "none"
+          }
+        ],
+        "default": "none"
+      },
+      {
+        "id": "spacing-above",
+        "label": "Spacing above",
+        "type": "select",
+        "options": [
+          {
+            "label": "None",
+            "value": "none"
+          },
+          {
+            "label": "Half",
+            "value": "half"
+          },
+          {
+            "label": "Full",
+            "value": "full"
+          }
+        ],
+        "default": "full"
+      },
+      {
+        "id": "spacing-below",
+        "label": "Spacing below",
+        "type": "select",
+        "options": [
+          {
+            "label": "None",
+            "value": "none"
+          },
+          {
+            "label": "Half",
+            "value": "half"
+          },
+          {
+            "label": "Full",
+            "value": "full"
+          }
+        ],
+        "default": "full"
+      },
+      {
+        "id": "background-color",
+        "label": "Background color",
+        "type": "select",
+        "options": [
+          {
+            "label": "None",
+            "value": "none"
+          },
+          {
+            "label": "Light",
+            "value": "light"
+          },
+          {
+            "label": "Dark",
+            "value": "dark"
+          },
+          {
+            "label": "Accent 1",
+            "value": "accent-1"
+          },
+          {
+            "label": "Accent 2",
+            "value": "accent-2"
+          }
+        ],
+        "default": "none"
+      },
+      {
+        "id": "white-text",
+        "label": "Use white text color",
+        "type": "checkbox",
+        "default": false
+      },
+      {
+        "id": "container-width",
+        "label": "Maximum width of container",
+        "type": "select",
+        "options": [
+          { "label": "Extra small", "value": "1" },
+          { "label": "Small", "value": "2" },
+          { "label": "Medium", "value": "3" },
+          { "label": "Large", "value": "4" },
+          { "label": "Extra large", "value": "5" }
+        ],
+        "default": "4"
+      },
+      {
+        "label": "Google maps style",
+        "type": "radio",
+        "id": "theme",
+        "options": [
+          { "value": "standard", "label": "Standard" },
+          { "value": "dark", "label": "Dark" },
+          { "value": "grayscale", "label": "Grayscale" }
+        ],
+        "default": "grayscale"
+      },
+      {
+        "type": "header",
+        "content": "Content"
+      },
+      {
+        "type": "text",
+        "id": "heading",
+        "label": "Heading",
+        "default": "Our store"
+      },
+      {
+        "id": "address_1",
+        "type": "richtext",
+        "label": "Address 1",
+        "default": "<p>391 Sunrise Blvd,<br>Los Angeles<br>CA 94108, USA</p>"
+      },
+      {
+        "id": "phone_1",
+        "type": "text",
+        "label": "Phone 1"
+      },
+      {
+        "id": "email_1",
+        "type": "text",
+        "label": "E-mail 1"
+      },
+      {
+        "id": "link_1",
+        "type": "text",
+        "label": "Link 1"
+      },
+      {
+        "id": "instagram_1",
+        "type": "text",
+        "label": "Instagram 1",
+      },
+      {
+        "id": "address_2",
+        "type": "richtext",
+        "label": "Address 2",
+        "default": "<p>391 Sunrise Blvd,<br>Los Angeles<br>CA 94108, USA</p>"
+      },
+      {
+        "id": "phone_2",
+        "type": "text",
+        "label": "Phone 2"
+      },
+      {
+        "id": "email_2",
+        "type": "text",
+        "label": "E-mail 2",
+      },
+      {
+        "id": "link_2",
+        "type": "text",
+        "label": "Link 2"
+      },
+      {
+        "id": "instagram_2",
+        "type": "text",
+        "label": "Instagram 2"
+      },
+      {
+        "id": "address_3",
+        "type": "richtext",
+        "label": "Address 3",
+        "default": "<p>391 Sunrise Blvd,<br>Los Angeles<br>CA 94108, USA</p>"
+      },
+      {
+        "id": "phone_3",
+        "type": "text",
+        "label": "Phone 3"
+      },
+      {
+        "id": "email_3",
+        "type": "text",
+        "label": "E-mail 3"
+      },
+      {
+        "id": "link_3",
+        "type": "text",
+        "label": "Link 3"
+      },
+      {
+        "id": "instagram_3",
+        "type": "text",
+        "label": "Instagram 3"
+      },
+      {
+        "type": "richtext",
+        "id": "hours",
+        "label": "Hours",
+        "default": "<p>Monday - Friday<br>10am - 6pm<br><br>Saturday - Sunday<br>12pm - 5pm</p>"
+      },
+      {
+        "type": "image_picker",
+        "id": "image",
+        "label": "Image",
+        "info": "Displayed if the map isn’t loaded"
+      },
+      {
+        "type": "header",
+        "content": "Features"
+      },
+      {
+        "id": "api-key",
+        "type": "text",
+        "label": "Google Maps API key",
+        "info": "You’ll need to register a [Google Maps API Key](https://help.shopify.com/en/manual/online-store/themes/themes-by-shopify/vintage-themes/customizing-vintage-themes/map-section-api-key#register-a-google-maps-api-key) to display the map."
+      },
+      {
+        "id": "map-address",
+        "label": "Map Address",
+        "type": "text",
+        "placeholder": "391 Sunrise Blvd, Los Angeles",
+        "default": "391 Sunrise Blvd, Los Angeles",
+        "info": "Google Maps will find the exact location"
+      },
+      {
+        "type": "header",
+        "content": "Mobile"
+      },
+      {
+        "id": "mobile-spacing-above",
+        "label": "Spacing above",
+        "type": "select",
+        "options": [
+          {
+            "label": "None",
+            "value": "none"
+          },
+          {
+            "label": "Half",
+            "value": "half"
+          },
+          {
+            "label": "Full",
+            "value": "full"
+          }
+        ],
+        "default": "half"
+      },
+      {
+        "id": "mobile-spacing-below",
+        "label": "Spacing below",
+        "type": "select",
+        "options": [
+          {
+            "label": "None",
+            "value": "none"
+          },
+          {
+            "label": "Half",
+            "value": "half"
+          },
+          {
+            "label": "Full",
+            "value": "full"
+          }
+        ],
+        "default": "half"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Map"
+      }
+    ],
+    "disabled_on": {
+      "groups": ["aside"]
+    }
+  }
+{% endschema %}

@@ -1,0 +1,42 @@
+{
+  "sections": {
+    "main": {
+      "type": "article",
+      "settings": {}
+    },
+    "navigation": {
+      "type": "article-navigation",
+      "disabled": true,
+      "settings": {
+        "show-tags": false,
+        "facebook-enabled": false,
+        "x-enabled": false,
+        "pinterest-enabled": false,
+        "email-enabled": false,
+        "url-enabled": false
+      }
+    },
+    "recents": {
+      "type": "article-recents",
+      "disabled": true,
+      "settings": {
+        "heading-alignment": "center"
+      }
+    },
+    "comments": {
+      "type": "article-comments",
+      "disabled": true,
+      "settings": {
+        "show-comments": true,
+        "disqus-enabled": false,
+        "disqus-shortname": ""
+      }
+    }
+  },
+  "order": [
+    "main",
+    "navigation",
+    "recents",
+    "comments"
+  ]
+}

@@ -1,0 +1,166 @@
+{%- liquid
+  assign article_item_title_t = 'sections.featured_blog.item_title' | t
+  assign article_date_t = 'sections.featured_blog.date' | t
+  assign article_excerpt_t = 'sections.featured_blog.excerpt' | t
+  assign article_continue_reading_t = 'sections.featured_blog.continue_reading' | t
+  assign written_by_t = 'blog.article.written_by' | t
+-%}
+
+<div
+  class="article-card--root"
+  {%- if transition_id and settings.transitions--other == false -%}
+    data-transition-item="{{ transition_id }}"
+  {%- endif -%}
+>
+  {% comment %} {%- case type -%}
+    {%- when 'full_article' -%} {% endcomment %}
+      <a
+        href="{{ featured_article.url }}"
+        class="article-card--image-wrapper"
+        aria-label="{{ featured_article.image.alt }}"
+      >
+        <div
+          class="article-card--image"
+          {% unless settings.transitions--image %}
+            data-transition-item
+            data-transition-type="zoom-in"
+            data-transition-trigger="hover"
+          {% endunless %}
+        >
+          {%- if featured_article.image -%}
+            {{-
+              featured_article.image |
+              image_url: width: featured_article.image.width |
+              image_tag:
+                widths: '200, 300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1500',
+                sizes: sizes,
+                loading: loading
+              | replace: " src=" , " src='data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDEgMSIgd2lkdGg9IjEiIGhlaWdodD0iMSI+Cgk8dGl0bGU+TmV3IFByb2plY3Q8L3RpdGxlPgoJPHN0eWxlPgoJPC9zdHlsZT4KPC9zdmc+' data-class='LazyLoad' data-src=" | replace: ' srcset="' , ' data-srcset="' 
+            -}}
+          {%- else -%}
+            {%- render 'placeholder', type: 'lifestyle', placeholder_index: 2 -%}
+          {%- endif -%}
+        </div>
+      </a>
+
+      <h3 class="article-card--heading" data-item="block-heading">
+        <a href="{{ featured_article.url }}">
+          {{- featured_article.title -}}
+        </a>
+      </h3>
+
+      {%- if show_date or show_author -%}
+        <div class="article-card--info">
+          {%- if show_date -%}
+            <div class="article-card--date" data-item="nav-text">
+              {%-
+                render 'utils',
+                name: 'timesince',
+                created_at: featured_article.published_at
+              -%}
+            </div>
+          {%- endif -%}
+
+          {%- if show_date and show_author -%}
+            <span class="article-card--dot" data-mq="medium-large">&CenterDot;</span>
+          {%- endif -%}
+
+          {%- if show_author -%}
+            <div class="article-card--author" data-item="caption">
+              {{- written_by_t }} {{ featured_article.author -}}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if show_excerpt -%}
+        <div class="article-card--excerpt" data-item="paragraph">
+          {%- liquid
+            if featured_article.excerpt == blank
+              echo featured_article.content | strip_html 
+            else
+              echo featured_article.excerpt
+            endif
+          -%}
+        </div>
+      {%- endif -%}
+
+      {%- if show_cta -%}
+        <a
+          href="{{ featured_article.url }}"
+          class="article-card--read-more"
+          data-item="block-link"
+        >
+          <span class="read-more">Read More</span>
+        </a>
+      {%- endif -%}
+
+    {% comment %} {%- when 'placeholder' -%} {% endcomment %}
+      {% comment %} <div class="article-card--image">
+        {%- render 'placeholder', type: 'image' -%}
+      </div>
+
+      <h3 class="article-card--heading" data-item="block-heading">
+        {{- article_item_title_t -}}
+      </h3>
+
+      {%- if show_date -%}
+        <div class="article-card--date" data-item="nav-text" data-text-color="gray">
+          {{- article_date_t -}}
+        </div>
+      {%- endif -%}
+
+      {%- if show_excerpt -%}
+        <div class="article-card--excerpt" data-item="paragraph">
+          {{- article_excerpt_t -}}
+        </div>
+      {%- endif -%}
+
+      <div class="article-card--read-more" data-item="block-link">
+        <span class="read-more">Read More</span>
+      </div> {% endcomment %}
+
+  {% comment %} {%- endcase -%} {% endcomment %}
+</div>
+
+<style>
+  .article-card--image img{
+    width: 417px;
+    height: 300px;
+    border-radius: 4px;
+    }
+    .article-card--heading{
+      font-family: Alexandria;
+font-weight: 500;
+font-style: Medium;
+font-size: 16px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+text-transform: uppercase;
+color: #1A1A1A;
+    }
+    .article-card--excerpt{
+      font-family: Montserrat;
+font-weight: 400;
+font-style: Italic;
+font-size: 14px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+text-transform: capitalize;
+color: #1A1A1A;
+    }
+    .read-more{
+    font-family: Alexandria;
+    font-weight: 300;
+    font-style: Light;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0%;
+    color: #A54399;
+    }
+      .read-more:after{
+    border-bottom: 1px solid #A54399 !important;
+  }
+  </style>

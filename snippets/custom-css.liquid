@@ -1,0 +1,49 @@
+<style>
+@media only screen and (min-width: 768px) {
+    .header--primary-nav[aria-hidden=true] {
+        visibility: visible;
+        opacity: 1;
+    }
+}    
+html:not(.jsload2) [data-transition-container][data-transition-type=slide-in] [data-transition-item]:not([data-transition-type]),
+html:not(.jsload2) [data-transition-container] [data-transition-item][data-transition-type=fade-in],
+html:not(.jsload2) [data-transition-container] [data-transition-item][data-transition-type=slide-in],
+html:not(.jsload2) [data-transition-container][data-transition-type=fade-in] [data-transition-item]:not([data-transition-type]) {
+    visibility: visible;
+    opacity: 1;
+    transform: none !important
+}
+html:not(.jsload2) product-pickup-element.product-pickup--root {
+    max-height: 62px !important;
+}
+html:not(.jsload2) announcement-bar-element.announcement--root a.announcement--block:nth-child(n+2) {
+    display: none;
+}
+html:not(.jsload2) body.template--search navigation-element .navigation--tags-container {
+    display: block !important;
+}
+html:not(.jsload2) body.template--search navigation-element .navigation--tags-container ul.navigation--active-tags li.navigation--active-tag:nth-child(1) {
+    display: flex !important;
+}
+@media only screen and (min-width: 955px) {
+.collection-header--root .collection-header--wrapper .collection-header--image scroll-progress.image--scroll-progress picture.image--root {
+    --progress: 0.955;
+    --split-announcement--height: 43.00px;
+}}
+@media only screen and (max-width: 767px) {
+    .collection-header--root .collection-header--wrapper .collection-header--image scroll-progress.image--scroll-progress picture.image--root {
+        --progress: 1.075;    
+    }
+    {% comment %} main-product-carousel.carousel--root:not([data-first-slide]) .carousel--container .carousel--block:not(:has([data-active="true"])) {
+        display: none;
+    }     {% endcomment %}
+}
+@media only screen and (min-width: 768px) {
+    html:not(.jsload2) [data-container=panel][data-columns-new="2"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .section--blog masonry-grid-element.blog--article-list {
+        max-height: 194.952vh !important;
+    }
+}
+</style>

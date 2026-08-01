@@ -1,0 +1,967 @@
+{%- liquid
+  assign bg_color = section.settings.background-color
+  assign border = section.settings.border
+  assign container_width = section.settings.container-width
+  assign heading = section.settings.heading
+  assign heading_alignment = section.settings.heading-alignment
+  assign mobile_spacing_above = section.settings.mobile-spacing-above
+  assign mobile_spacing_below = section.settings.mobile-spacing-below
+  assign spacing_above = section.settings.spacing-above
+  assign spacing_below = section.settings.spacing-below
+  assign white_text = section.settings.white-text
+-%}
+
+<div
+  class="product-showcase--root">
+  <div class="product-showcase--wrapper">
+    <div class="product-showcase--content">
+      <!-- Left Column - Images with Carousel -->
+      <div class="product-showcase--main-image-container">
+        <!-- Main Image Container -->
+        <div class="product-showcase--main-image-container">
+          {%- for i in (1..3) -%}
+            {%- assign image_setting = 'image_' | append: i -%}
+            {%- assign product_setting = 'product_' | append: i -%}
+            {%- assign main_image = section.settings[image_setting] -%}
+            {%- assign main_product = section.settings[product_setting] -%}
+            
+            {%- if main_image -%}
+              <div class="product-showcase--main-image {% if forloop.first %}active{% endif %}" data-index="{{ i }}">
+                <img
+                  src="{{ main_image | image_url: width: 928 }}"
+                  alt="{{ main_image.alt | escape }}"
+                  loading="lazy"
+                  class="product-showcase--featured-image"
+                  width=""
+                  height=""
+                >
+
+                
+                <!-- Image Overlay -->
+                <div class="product-showcase--image-overlay">
+                  <h2 class="product-showcase--overlay-heading">
+                    {{ section.settings.overlay_heading | default: "WHERE SHINY BUMS WEAR THE CROWN." }}
+                  </h2>
+                  <p class="product-showcase--overlay-subheading">
+                    {{ section.settings.overlay_subheading | default: "Simple, effective care for real horses who deserve the royal treatment." }}
+                  </p>
+                  {%- if main_product -%}
+                    <a href="{{ main_product.url }}" class="product-showcase--overlay-button">
+                  {%- else -%}
+                    <a href="{{ section.settings.overlay_button_link | default: '#' }}" class="product-showcase--overlay-button">
+                  {%- endif -%}
+                    {{ section.settings.overlay_button_text | default: "Learn More" }}
+                  </a>
+                </div>
+              </div>
+          
+            {%- endif -%}
+          {%- endfor -%}
+          
+          <!--circle frame-->
+          <div class="circle-container">
+            {%- for i in (1..3) -%}
+              {%- assign image_setting = 'image_' | append: i -%}
+              {%- if section.settings[image_setting] -%}
+                <p class="circle-shape {% if forloop.first %}active{% endif %}" data-index="{{ i }}"></p>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+
+          <!-- Navigation Arrows - Top Right -->
+          <div class="product-showcase--nav-container">
+            <button class="product-showcase--nav product-showcase--nav-prev" aria-label="Previous image">
+              <svg width="7" height="13" viewBox="0 0 7 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6.5 12.5L0.5 6.5L6.5 0.5" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button class="product-showcase--nav product-showcase--nav-next" aria-label="Next image">
+              <svg width="7" height="13" viewBox="0 0 7 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M0.500001 0.499999L6.5 6.5L0.5 12.5" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column - Product Info -->
+      <div class="product-showcase--details">
+        {%- for i in (1..3) -%}
+          {%- assign product_setting = 'product_' | append: i -%}
+          {%- assign thumbnail_product = section.settings[product_setting] -%}
+          {%- if thumbnail_product -%}
+            <div class="product-showcase--product-info {% if forloop.first %}active{% endif %}" data-index="{{ i }}">
+              <!-- Product Image -->
+              <div class="product-showcase--product-image-container">
+                {%- if thumbnail_product.featured_image -%}
+                  <img
+                    src="{{ thumbnail_product.featured_image | image_url: width: 337 }}"
+                    alt="{{ thumbnail_product.featured_image.alt | escape }}"
+                    loading="lazy"
+                    class="product-showcase--product-image"
+                    width="337"
+                    height="337"
+                  >
+                {%- else -%}
+                  <div class="product-showcase--product-image-placeholder">
+                    {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                  </div>
+                {%- endif -%}
+              </div>
+
+              {%- if section.settings.show_product_badge -%}
+                <div class="product-showcase--product-badge">
+                  {{ section.settings.product_badge_text }}
+                </div>
+              {%- endif -%}
+              
+              <h3 class="product-showcase--product-title">
+                {{ thumbnail_product.title | default: "Cool It Spray - Quick-Dry Freshness" }}
+              </h3>
+              
+              <div class="product-showcase--product-price">
+                {{ thumbnail_product.price | money | default: "$86.00" }}
+              </div>
+            
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .product-showcase--root {
+    padding: 80px 0;
+  }
+
+  .product-showcase--wrapper {
+    margin: 0;
+  }
+
+  .product-showcase--content {
+    display: flex;
+    flex-direction:row;
+    align-items: center;
+    justify-content: space-between;
+    gap:24px;
+  }
+
+  .product-showcase--main-image-container {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    width: 100%;
+    height: 583px;
+  }
+
+  .product-showcase--main-image {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  .product-showcase--main-image.active {
+    display: block;
+  }
+
+  .product-showcase--featured-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    object-position:left;
+    border-radius: none;
+  }
+
+  /* Image Overlay */
+  .product-showcase--image-overlay {
+    position: absolute;
+    top: 320px;
+    left: 70px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    color: white;
+  }
+
+  .product-showcase--overlay-heading {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    line-height: 1.2;
+  }
+
+  .product-showcase--overlay-subheading {
+    font-size: 16px;
+    margin-bottom: 30px;
+    line-height: 1.5;
+  }
+
+  .product-showcase--overlay-button {
+    background: #A54399;
+    color: white !important;
+    padding: 14px 20px;
+    text-decoration: none;
+    font-weight: 300;
+    text-transform: capitalize;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    gap: 8px;
+    opacity: 1;
+    cursor: pointer;
+    text-align:center;
+  }
+
+  .product-showcase--overlay-button:hover {
+    transform: translateY(-2px);
+  }
+
+  /* circles shape */
+  .circle-container{
+    display: flex;
+    flex-direction: row;
+    position: absolute;
+    width: 64px;
+    height: 16px;
+    gap: 8px;
+    opacity: 1;
+    top: 36px;
+    left: 24px;
+  }
+  .circle-shape.active{
+    border: 1px solid white;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    background-color: #A54399 !important;
+  }
+
+  .circle-shape{
+    border: 1px solid white;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+
+  }
+  /* Navigation Buttons - Top Right */
+  .product-showcase--nav-container {
+    position: absolute;
+    top: 24px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    z-index: 3;
+  }
+
+  .product-showcase--nav {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #e0e0e0;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: #333;
+  }
+
+  .product-showcase--nav:hover {
+    background: #fff;
+    border-color: #333;
+    transform: scale(1.1);
+  }
+
+  /* Product Details */
+  .product-showcase--details {
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    justify-content:center;
+    max-width: 488px;
+  }
+
+  .product-showcase--product-info {
+    display: none;
+    width: 100%;
+    height:100%;
+    align-items: center;
+    justify-content:center;
+  }
+
+  .product-showcase--product-info.active {
+    display: block;
+  }
+
+  /* Product Image Styles */
+  .product-showcase--product-image-container {
+    max-width:417px;
+    text-align: center;
+  }
+
+  .product-showcase--product-image {
+    width: 417px;
+    height: 417px;
+    object-fit: cover;
+    border-radius: 8px;
+    position: relative;
+  }
+
+  .product-showcase--product-image-placeholder {
+    width: 417px;
+    height: 417px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .product-showcase--product-badge {
+    position: absolute;
+    top: 8px;
+    left: 342px;
+    background: #EFDCE0;
+    color: #A54399;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .product-showcase--product-brand {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 400;
+    width: 100%;
+    align-items:center;
+    
+  }
+
+  .product-showcase--product-title {
+    font-family: Alexandria;
+    font-weight: 300;
+    font-style: Light;
+    font-size: 16px;
+    leading-trim: NONE;
+    line-height: 24px;
+    letter-spacing: 0%;
+    text-align: center;
+    margin-bottom: 25px;
+    color: #333;
+  }
+
+  .product-showcase--product-price {
+    font-family: Alexandria;
+    font-weight: 300;
+    font-style: Light;
+    font-size: 20px;
+    leading-trim: NONE;
+    line-height: 140%;
+    letter-spacing: 0%;
+    text-align: center;
+    text-transform: capitalize;
+    color: #A54399;
+    margin-bottom: 30px;
+  }
+
+
+
+  /* Mobile Responsive */
+  @media (max-width: 1024px) {
+    .product-showcase--content {
+      grid-template-columns: 1fr;
+      gap: 30px;
+      justify-content: stretch;
+    }
+    
+    .product-showcase--main-image-container {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 928/583;
+      max-width: 928px;
+      margin: 0 auto;
+    }
+    
+    .product-showcase--details {
+      width: 100%;
+      height: auto;
+      min-height: 300px;
+      max-width: 417px;
+      margin: 0 auto;
+    }
+    
+    .product-showcase--product-image {
+      width: 100%;
+      max-width: 337px;
+      height: auto;
+      aspect-ratio: 1/1;
+    }
+    
+    .product-showcase--wrapper {
+      padding: 0 15px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .product-showcase--root {
+      padding: 40px 0;
+      max-width:666px;
+    }
+    .product-showcase--content{
+      flex-direction:column;
+      width: 360px;
+    }
+    
+    .product-showcase--image-overlay {
+      padding: 30px;
+    }
+    
+    .product-showcase--overlay-heading {
+      font-size: 24px;
+    }
+    
+    .product-showcase--overlay-subheading {
+      font-size: 14px;
+    }
+    
+    .product-showcase--product-title {
+      font-size: 20px;
+    }
+    
+    .product-showcase--product-price {
+      font-size: 24px;
+    }
+    
+    .product-showcase--details {
+      padding: 30px;
+    }
+    
+    .product-showcase--nav-container {
+      top: 15px;
+      right: 15px;
+    }
+    
+    .product-showcase--nav {
+      width: 35px;
+      height: 35px;
+    }
+    
+    .product-showcase--nav svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .product-showcase--main-image-container{
+      width: 100%;
+      max-width: 375px;
+      height: 583px;
+      margin: 0 auto;
+    }
+    
+    /* Show horse face by adjusting image positioning */
+    .product-showcase--featured-image{
+      height: 100%;
+      width: 100%;
+      object-position: 10% 100%;  
+    }
+    
+    /* Updated Mobile Overlay - aligned to bottom */
+    .product-showcase--image-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end; /* Align content to bottom */
+      align-items: flex-start; /* Keep left aligned */
+      text-align: left;
+      padding: 24px;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.7) 100%);
+    }
+    
+    .product-showcase--overlay-heading {
+      font-size: 24px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      line-height: 1.3;
+      margin-bottom: 12px;
+      text-align: left;
+      max-width: 100%;
+      white-space: pre-line; /* This will respect line breaks in the text */
+    }
+    
+    .product-showcase--overlay-subheading {
+      font-size: 12px;
+      line-height: 1.4;
+      margin-bottom: 24px;
+      text-align: left;
+      max-width: 100%;
+      text-transform: uppercase;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      white-space: pre-line; /* This will respect line breaks in the text */
+    }
+    
+    .product-showcase--overlay-button {
+      padding: 12px 20px;
+      font-size: 16px;
+      line-height: 140%;
+      letter-spacing: 0%;
+      gap:8px;
+      width:300px;
+      text-align:center;
+      align-items:center;
+    }
+    
+    .product-showcase--overlay-button:hover {
+      background: #8a377e;
+      transform: translateY(-2px);
+    }
+    
+    /* Circle indicators for mobile - moved to left with proper spacing */
+    .circle-container {
+      top: 20px;
+      left: 20px;
+      transform: none;
+      justify-content: flex-start;
+    }
+    
+    /* Navigation buttons for mobile - moved to right with proper spacing */
+    .product-showcase--nav-container {
+      top: 20px;
+      right: 20px;
+      left: auto;
+      transform: none;
+    }
+    
+    .product-showcase--nav {
+      width: 32px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.9);
+    }
+    
+    .product-showcase--nav svg {
+      width: 12px;
+      height: 12px;
+    }
+    
+    /* Product details mobile */
+    .product-showcase--details {
+      padding: 20px;
+      width: 100%;
+      max-width: 375px;
+      margin: 20px auto 0;
+      text-align: center;
+    }
+        .product-showcase--wrapper {
+      padding: 0px;
+    }
+    
+    .product-showcase--product-image {
+      width: 100%;
+      max-width: 375px;
+      height: auto;
+    }
+    .product-showcase--product-badge{
+      display:none;
+    }
+    .product-showcase--product-title {
+      font-size: 18px;
+    }
+    
+    .product-showcase--product-price {
+      font-size: 22px;
+    }
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const mainImages = document.querySelectorAll('.product-showcase--main-image');
+  const productInfos = document.querySelectorAll('.product-showcase--product-info');
+  const circleShapes = document.querySelectorAll('.circle-shape');
+  const prevButton = document.querySelector('.product-showcase--nav-prev');
+  const nextButton = document.querySelector('.product-showcase--nav-next');
+  
+  let currentIndex = 0;
+  const totalSlides = mainImages.length;
+
+  // Function to show specific slide
+  function showSlide(index) {
+    // Remove active class from all images and product info
+    mainImages.forEach(img => img.classList.remove('active'));
+    circleShapes.forEach(shape => shape.classList.remove('active'));
+    productInfos.forEach(info => info.classList.remove('active'));
+    
+    // Get the data-index of the current main image
+    const currentDataIndex = mainImages[index].getAttribute('data-index');
+    
+    // Find and activate the corresponding product info
+    const correspondingProductInfo = document.querySelector(`.product-showcase--product-info[data-index="${currentDataIndex}"]`);
+    
+    // Add active class to current slide
+    mainImages[index].classList.add('active');
+    circleShapes[index].classList.add('active');
+    
+    if (correspondingProductInfo) {
+      correspondingProductInfo.classList.add('active');
+    } else {
+      // Fallback: activate product info by index if data-index matching fails
+      if (productInfos[index]) {
+        productInfos[index].classList.add('active');
+      }
+    }
+    
+    currentIndex = index;
+  }
+
+  // Next slide function
+  function nextSlide() {
+    let newIndex = currentIndex + 1;
+    if (newIndex >= totalSlides) {
+      newIndex = 0;
+    }
+    showSlide(newIndex);
+  }
+
+  // Previous slide function
+  function prevSlide() {
+    let newIndex = currentIndex - 1;
+    if (newIndex < 0) {
+      newIndex = totalSlides - 1;
+    }
+    showSlide(newIndex);
+  }
+
+  // Event listeners for navigation buttons
+  if (prevButton) {
+    prevButton.addEventListener('click', prevSlide);
+  }
+  
+  if (nextButton) {
+    nextButton.addEventListener('click', nextSlide);
+  }
+
+  // Click events for circle shapes
+  circleShapes.forEach((circle, index) => {
+    circle.addEventListener('click', () => {
+      showSlide(index);
+    });
+  });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowLeft') {
+      prevSlide();
+    } else if (e.key === 'ArrowRight') {
+      nextSlide();
+    }
+  });
+
+  // Hide navigation buttons if only one slide
+  if (totalSlides <= 1) {
+    const navContainer = document.querySelector('.product-showcase--nav-container');
+    if (navContainer) {
+      navContainer.style.display = 'none';
+    }
+  }
+});
+</script>
+
+{% schema %}
+{
+  "name": "Product Showcase",
+  "class": "section--product-showcase",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Style and layout"
+    },
+    {
+      "id": "border",
+      "label": "Border",
+      "type": "select",
+      "options": [
+        {
+          "label": "Top",
+          "value": "top"
+        },
+        {
+          "label": "Bottom",
+          "value": "bottom"
+        },
+        {
+          "label": "Both",
+          "value": "both"
+        },
+        {
+          "label": "None",
+          "value": "none"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "id": "spacing-above",
+      "label": "Spacing above",
+      "type": "select",
+      "options": [
+        {
+          "label": "None",
+          "value": "none"
+        },
+        {
+          "label": "Half",
+          "value": "half"
+        },
+        {
+          "label": "Full",
+          "value": "full"
+        }
+      ],
+      "default": "full"
+    },
+    {
+      "id": "spacing-below",
+      "label": "Spacing below",
+      "type": "select",
+      "options": [
+        {
+          "label": "None",
+          "value": "none"
+        },
+        {
+          "label": "Half",
+          "value": "half"
+        },
+        {
+          "label": "Full",
+          "value": "full"
+        }
+      ],
+      "default": "full"
+    },
+    {
+      "id": "background-color",
+      "label": "Background color",
+      "type": "select",
+      "options": [
+        {
+          "label": "None",
+          "value": "none"
+        },
+        {
+          "label": "Light",
+          "value": "light"
+        },
+        {
+          "label": "Dark",
+          "value": "dark"
+        },
+        {
+          "label": "Accent 1",
+          "value": "accent-1"
+        },
+        {
+          "label": "Accent 2",
+          "value": "accent-2"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "id": "white-text",
+      "label": "Use white text color",
+      "type": "checkbox",
+      "default": false
+    },
+    {
+      "id": "container-width",
+      "label": "Maximum width of container",
+      "type": "select",
+      "options": [
+        { "label": "Extra small", "value": "1" },
+        { "label": "Small", "value": "2" },
+        { "label": "Medium", "value": "3" },
+        { "label": "Large", "value": "4" },
+        { "label": "Extra large", "value": "5" }
+      ],
+      "default": "5"
+    },
+    {
+      "type": "header",
+      "content": "Overlay Content"
+    },
+    {
+      "type": "text",
+      "id": "overlay_heading",
+      "label": "Overlay heading",
+      "default": "WHERE SHINY\nBUMS WEAR THE\nCROWN"
+    },
+    {
+      "type": "textarea",
+      "id": "overlay_subheading",
+      "label": "Overlay subheading",
+      "default": "SIMPLE, EFFECTIVE CARE FOR REAL\nHORSES WHO DESERVE THE ROYAL\nTREATMENT."
+    },
+    {
+      "type": "text",
+      "id": "overlay_button_text",
+      "label": "Overlay button text",
+      "default": "LEARN MORE"
+    },
+    {
+      "type": "url",
+      "id": "overlay_button_link",
+      "label": "Overlay button link",
+      "info": "If no product is selected, this link will be used"
+    },
+    {
+      "type": "header",
+      "content": "Badge settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_badge",
+      "label": "Show product badge",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "product_badge_text",
+      "label": "Product badge text",
+      "default": "NEW"
+    },
+    {
+      "type": "header",
+      "content": "Button settings"
+    },
+    {
+      "type": "text",
+      "id": "chat_button_text",
+      "label": "Chat button text",
+      "default": "Chat"
+    },
+    {
+      "type": "header",
+      "content": "Image 1 & Product"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "Main image 1"
+    },
+    {
+      "type": "product",
+      "id": "product_1",
+      "label": "Product 1"
+    },
+    {
+      "type": "header",
+      "content": "Image 2 & Product"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "Main image 2"
+    },
+    {
+      "type": "product",
+      "id": "product_2",
+      "label": "Product 2"
+    },
+    {
+      "type": "header",
+      "content": "Image 3 & Product"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_3",
+      "label": "Main image 3"
+    },
+    {
+      "type": "product",
+      "id": "product_3",
+      "label": "Product 3"
+    },
+    {
+      "type": "header",
+      "content": "Mobile"
+    },
+    {
+      "id": "mobile-spacing-above",
+      "label": "Spacing above",
+      "type": "select",
+      "options": [
+        {
+          "label": "None",
+          "value": "none"
+        },
+        {
+          "label": "Half",
+          "value": "half"
+        },
+        {
+          "label": "Full",
+          "value": "full"
+        }
+      ],
+      "default": "half"
+    },
+    {
+      "id": "mobile-spacing-below",
+      "label": "Spacing below",
+      "type": "select",
+      "options": [
+        {
+          "label": "None",
+          "value": "none"
+        },
+        {
+          "label": "Half",
+          "value": "half"
+        },
+        {
+          "label": "Full",
+          "value": "full"
+        }
+      ],
+      "default": "half"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Showcase",
+      "settings": {
+        "overlay_heading": "WHERE SHINY\nBUMS WEAR THE\nCROWN",
+        "overlay_subheading": "SIMPLE, EFFECTIVE CARE FOR REAL\nHORSES WHO DESERVE THE ROYAL\nTREATMENT.",
+        "overlay_button_text": "Learn More",
+        "product_badge_text": "NEW",
+        "chat_button_text": "Chat"
+      }
+    }
+  ],
+  "disabled_on": {
+    "groups": ["aside"]
+  }
+}
+{% endschema %}

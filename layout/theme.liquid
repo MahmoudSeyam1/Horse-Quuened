@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" dir="ltr">
+  	<head>
+        {% render 'w3_header' %}
+        <meta name="robots" content="index,follow">
+        <!-- Maker theme - Version 10.0.0 by Troop Themes - https://troopthemes.com/ -->
+        <meta charset="UTF-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+        {%- if page_description -%}
+            <meta name="description" content="{{ page_description | escape }}">
+        {%- endif -%}
+            <style>
+                @import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@100..900&display=swap');
+                @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+                @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+                @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+            </style>
+        <title>
+            {{ page_title }}
+            {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+            {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+            {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+        </title>
+        {%- if canonical_url != blank -%}
+            <link rel="canonical" href="{{ canonical_url }}">
+        {%- endif -%}
+        {%- if settings.favicon != blank -%}
+            <link rel="shortcut icon" href="{{ settings.favicon | image_url: width: 32 }}" type="image/png">
+            <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180 }}">
+        {%- endif -%}
+        {%- liquid
+            render 'preload'
+            render 'meta-tags'
+            render 'css-typography'
+            render 'css-variables'
+            render 'custom-styles'
+        -%}
+        {{ 'mandasa.css' | asset_url | stylesheet_tag: preload: true }}
+        {{ 'theme.css' | asset_url | stylesheet_tag }}
+        {%- if request.design_mode or template contains 'cart' or template contains 'checkout' -%}
+            {{ content_for_header }}
+        {%- else -%}
+            {% capture content_for_header2 %}{{ content_for_header }}{% endcapture %}
+            {{ content_for_header2 | replace: ' async="async" ', ' type="lazyJs" ' | replace: ' defer="defer" ', ' type="lazyJs" ' | replace: "DOMContentLoaded", "w3-DOMContentLoaded" | replace: "window.addEventListener('load', asyncLoad, false);", "window.addEventListener('w3-DOMContentLoaded', asyncLoad, false);" | replace: "addEventListener('load', prefetchAssets);", "addEventListener('w3-DOMContentLoaded', prefetchAssets);" | replace: ' type="module" src="' , ' data-w3-type="module" type="lazyJs" src="' | replace: "type='text/javascript' async=''" , "type='lazyJs'" | replace: 'type="lazyJs" async data-w3-type="module" type="lazyJs"' , 'data-w3-type="module" type="lazyJs"' | replace: '<script type="module">' , '<script type="lazyJs" data-w3-type="module">' | replace: "<script type='text/javascript' defer='defer'" , "<script type='lazyJs'" }}
+            <script>var trekkie=[];trekkie.integrations=!0;window.BOOMR={},window.BOOMR.version=true;</script>
+        {%- endif -%}
+        {%- render 'routes' -%}
+        <script type="lazyJs" data-w3-type="module" src="{{ 'theme.js' | asset_url }}"></script>
+
+        <script>
+document.addEventListener('DOMContentLoaded', function() {
+  const header = document.querySelector('header'); // adjust selector if your header class/id is different
+  const menu = document.querySelector('.header--toolbar'); // change this to your actual menu container
+  const dropdown = document.querySelector('.mega-menu'); // or whatever class your dropdown uses
+
+  if (header && dropdown) {
+    // Hide menu when mouse leaves the header area
+    header.addEventListener('mouseleave', () => {
+      dropdown.classList.remove('open');
+    });
+
+    // Show menu when hovering over main nav item
+    menu.addEventListener('mouseenter', () => {
+      dropdown.classList.add('open');
+    });
+  }
+});
+</script>
+
+        {%- if request.page_type contains 'customers' -%}
+            <script src="{{ 'shopify_common.js' | shopify_asset_url }}" defer></script>
+            <script src="{{ 'customer_area.js' | shopify_asset_url }}" defer></script>
+        {%- endif -%}
+        {%- if request.design_mode -%}
+            <script type="module" src="{{ 'editor-events.min.js' | asset_url }}" defer></script>
+        {%- endif -%}
+        {% include 'ad-google-analytics' %}
+        {% render 'app-block' %}
+        {% render 'custom-css' %}
+    </head>
+    <body
+        class="template--{{ template | split: '.' | first | remove: '_' | replace: '/', '--' }}"
+        data-theme-id="765"
+        data-theme-name="Maker"
+        data-theme-version="10.0.0"
+        data-theme-preset="{{ settings.preset }}"
+        data-logged-in="{% if customer %}true{% else %}false{% endif %}"
+    >
+        <!--[if IE]>
+            <div style="text-align:center;padding:72px 16px;">
+                {{ 'general.browser_unsupported' | t }}
+            </div>
+            <style>
+                .layout--viewport { display: none; }
+            </style>
+        <![endif]-->
+
+        <div
+            class="layout--viewport"
+            data-drawer-status="closed"
+            data-drop-shadows="{{ settings.drop-shadows-enabled }}"
+            data-cart-empty="{% if cart.item_count > 0 %}false{% else %}true{% endif %}"
+            data-transition-container="viewport"
+            {% if settings.border--enabled %}
+                data-show-border
+            {% endif %}
+        >
+            <div class="layout--main-content">
+                {%- sections 'header-group' -%}
+                {%- sections 'overlay-group' -%}
+                <main class="layout--template" id="main_content">
+                    {{ content_for_layout }}
+                </main>
+                {%- sections 'footer-group' -%}
+            </div>
+            {%- liquid
+                render 'drawer'
+                render 'layout--navigation'
+                render 'feedback-bar'
+            -%}
+        </div>
+        {%- render 'icons', icon: 'defs' -%}
+        <!-- Delay non-essential scripts until after page load -->
+        <script type="lazyJs">
+            window.addEventListener('load', function() {
+                setTimeout(function() {
+                    // Klaviyo
+                    var klaviyoScript = document.createElement('script');
+                    klaviyoScript.src = 'https://static.klaviyo.com/onsite/js/klaviyo.js?company_id=VaeZHP';
+                    document.head.appendChild(klaviyoScript);
+                    // Facebook Pixel
+                    var fbScript = document.createElement('script');
+                    fbScript.innerHTML = "!function(f,b,e,v,n,t,s)..."; // Insert full pixel snippet here
+                    document.head.appendChild(fbScript);
+                    // Judge.me
+                    var judgeScript = document.createElement('script');
+                    judgeScript.src = 'https://cdn.judge.me/shopify_v2.js';
+                    document.head.appendChild(judgeScript);
+                }, 2500); // Adjust timing (2500ms = 2.5s) as needed
+            });
+
+
+
+
+            /* Product zoom: mouse-follow + touch toggle
+   Works with: product-zoom-element[data-magnify], .product-zoom--wrapper, .product-zoom--enlarged
+*/
+(() => {
+  const ZOOM_ATTR = 'data-magnify';
+  const roots = Array.from(document.querySelectorAll(`product-zoom-element[${ZOOM_ATTR}]`));
+
+  if (!roots.length) return;
+
+  roots.forEach(root => {
+    // ensure root is focusable for keyboard access
+    if (!root.hasAttribute('tabindex')) root.setAttribute('tabindex', '0');
+
+    const wrapper = root.querySelector('.product-zoom--wrapper');
+    const enlarged = root.querySelector('.product-zoom--enlarged');
+    if (!wrapper) return;
+
+    const rawZoom = parseFloat(root.getAttribute('data-magnify')) || 1.7;
+    let effectiveZoom = rawZoom; // may be increased if high-res image is larger
+    let isZoomed = false;
+
+    // compute effective zoom based on the natural size of the enlarged image (if available)
+    function updateEffectiveZoom() {
+      try {
+        if (enlarged && enlarged.naturalWidth && root.offsetWidth) {
+          const imageRatio = enlarged.naturalWidth / root.offsetWidth;
+          // we want at least rawZoom but if enlarged image is bigger, allow larger zoom
+          effectiveZoom = Math.max(rawZoom, imageRatio);
+        } else {
+          effectiveZoom = rawZoom;
+        }
+      } catch (err) {
+        effectiveZoom = rawZoom;
+      }
+    }
+
+    if (enlarged) {
+      if (enlarged.complete) updateEffectiveZoom();
+      else enlarged.addEventListener('load', updateEffectiveZoom, { once: true });
+      // also update on window resize (image/container geometry changes)
+      window.addEventListener('resize', () => {
+        updateEffectiveZoom();
+      });
+    }
+
+    // Utility: set transform-origin and scale for enlarged image
+    function setOriginAndScale(clientX, clientY) {
+      const rect = root.getBoundingClientRect();
+      // clamp values 0..100
+      const x = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+      const y = Math.min(100, Math.max(0, ((clientY - rect.top) / rect.height) * 100));
+      if (enlarged) {
+        enlarged.style.transformOrigin = `${x}% ${y}%`;
+        enlarged.style.transform = `scale(${effectiveZoom})`;
+      }
+      // slight parallax: move wrapper transform-origin to follow cursor (subtle)
+      wrapper.style.transformOrigin = `${x}% ${y}%`;
+    }
+
+    // Activate zoom (add class, set scale)
+    function activateZoom(clientX, clientY) {
+      updateEffectiveZoom();
+      root.classList.add('is-zoomed');
+      isZoomed = true;
+      if (typeof clientX === 'number' && typeof clientY === 'number') {
+        setOriginAndScale(clientX, clientY);
+      } else {
+        // center if no coordinates provided
+        if (enlarged) {
+          enlarged.style.transformOrigin = `50% 50%`;
+          enlarged.style.transform = `scale(${effectiveZoom})`;
+        }
+        wrapper.style.transformOrigin = `50% 50%`;
+      }
+    }
+
+    // Deactivate zoom (reset transforms)
+    function deactivateZoom() {
+      root.classList.remove('is-zoomed');
+      isZoomed = false;
+      if (enlarged) {
+        enlarged.style.transform = 'scale(1)';
+        enlarged.style.transformOrigin = '50% 50%';
+      }
+      wrapper.style.transform = 'scale(1)';
+      wrapper.style.transformOrigin = '50% 50%';
+    }
+
+    // Mouse handlers
+    function onMouseMove(e) {
+      if (!isZoomed) activateZoom(e.clientX, e.clientY);
+      else setOriginAndScale(e.clientX, e.clientY);
+    }
+
+    function onMouseEnter(e) {
+      // activate but don't force a jump — set origin from event
+      activateZoom(e.clientX, e.clientY);
+    }
+
+    function onMouseLeave() {
+      deactivateZoom();
+    }
+
+    // Touch handlers (simple toggle on first tap; move origin while zoomed)
+    let lastTouchEnd = 0;
+    function onTouchStart(e) {
+      if (e.touches.length > 1) {
+        // ignore pinch for now — allow browser default
+        return;
+      }
+      const t = e.touches[0];
+      // toggle on tap
+      if (!isZoomed) {
+        activateZoom(t.clientX, t.clientY);
+      } else {
+        // if already zoomed, just update origin (user may pan)
+        setOriginAndScale(t.clientX, t.clientY);
+      }
+    }
+    function onTouchMove(e) {
+      if (!isZoomed || e.touches.length === 0) return;
+      const t = e.touches[0];
+      setOriginAndScale(t.clientX, t.clientY);
+    }
+    function onTouchEnd(e) {
+      // if touchend with no subsequent touches, keep zoom active; second tap will close.
+      // implement a quick double-tap-to-close
+      const now = Date.now();
+      if (now - lastTouchEnd < 300) {
+        // double-tap detected -> close
+        deactivateZoom();
+      }
+      lastTouchEnd = now;
+    }
+
+    // Keyboard (Enter/Space toggles)
+    function onKeyDown(e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        if (!isZoomed) activateZoom(root.getBoundingClientRect().left + root.offsetWidth / 2, root.getBoundingClientRect().top + root.offsetHeight / 2);
+        else deactivateZoom();
+      } else if (e.key === 'Escape' && isZoomed) {
+        deactivateZoom();
+      }
+    }
+
+    // Bind events
+    root.addEventListener('mousemove', onMouseMove);
+    root.addEventListener('mouseenter', onMouseEnter);
+    root.addEventListener('mouseleave', onMouseLeave);
+
+    // touch: use passive listeners where safe
+    root.addEventListener('touchstart', onTouchStart, { passive: true });
+    root.addEventListener('touchmove', onTouchMove, { passive: true });
+    root.addEventListener('touchend', onTouchEnd, { passive: true });
+
+    root.addEventListener('keydown', onKeyDown);
+
+    // Clean up in case element is removed (optional)
+    // If you dynamically remove elements, consider removing listeners to avoid leaks.
+  });
+})();
+
+        </script>
+        <!-- Begin delayed script (temporarily disabled)
+        <script>
+        window.addEventListener('load', function() {
+          setTimeout(function() {
+          // Your Klaviyo, Facebook, or Judge.me scripts here
+          }, 2500);
+        });
+        </script>
+        End delayed script -->
+        {% render 'custom-js' %}
+        {% render 'footer-app-block' %}
+        {% render 'w3_footer' %}
+
+        <script>
+        /* Universal cart-refresher: detects /cart/add.js success, refreshes cart UI */
+(function () {
+  if (window.__universalCartRefresher) return;
+  window.__universalCartRefresher = true;
+
+  // Helper: update simple cart-count elements
+  function updateCounts(cart) {
+    var count = (cart && (cart.item_count ?? cart.items?.length)) || 0;
+    var countEls = document.querySelectorAll('.cart-count, [data-cart-count], .header-cart-count, .cart-count-number');
+    countEls.forEach(function (el) {
+      el.textContent = count;
+      el.setAttribute('data-count', count);
+      el.setAttribute('aria-label', count + ' items in cart');
+    });
+  }
+
+  // Helper: dispatch events so theme code can react
+  function emitCartEvents(cart) {
+    try {
+      window.dispatchEvent(new CustomEvent('cart:updated', { detail: cart }));
+      window.dispatchEvent(new CustomEvent('theme:cart-refresh', { detail: cart }));
+      // legacy names some themes use
+      window.dispatchEvent(new CustomEvent('cart:change', { detail: cart }));
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // Try to open cart drawer by clicking likely toggles (optional)
+  function tryOpenCartDrawer() {
+    var toggles = [
+      '[data-action="toggle-cart"]',
+      '[data-toggle="cart"]',
+      '.cart-toggle',
+      '.cart-button',
+      '.header__cart',
+      '.js-drawer-open-cart',
+      '.drawer-toggle--cart'
+    ];
+    for (var i = 0; i < toggles.length; i++) {
+      var el = document.querySelector(toggles[i]);
+      if (el) {
+        try { el.click(); } catch (e) {}
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Fetch current cart and apply UI updates
+  function refreshCartUI(openDrawerIfPossible) {
+    return fetch('/cart.js', { credentials: 'same-origin' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('cart fetch failed ' + r.status);
+        return r.json();
+      })
+      .then(function (cart) {
+        updateCounts(cart);
+        emitCartEvents(cart);
+        if (openDrawerIfPossible) tryOpenCartDrawer();
+        return cart;
+      })
+      .catch(function (err) {
+        console.warn('refreshCartUI error', err);
+      });
+  }
+
+  // Wrap window.fetch to detect /cart/add.js responses (non-destructive)
+  var originalFetch = window.fetch.bind(window);
+  window.fetch = function () {
+    var fetchArgs = arguments;
+    return originalFetch.apply(null, fetchArgs).then(function (res) {
+      try {
+        // clone only if the URL looks like /cart/add or /cart/add.js
+        var url = (fetchArgs[0] && (typeof fetchArgs[0] === 'string' ? fetchArgs[0] : fetchArgs[0].url)) || '';
+        if (url.indexOf('/cart/add') !== -1) {
+          // if the response is ok, refresh cart UI
+          if (res && res.ok) {
+            // non-blocking: refresh but don't change the original response
+            setTimeout(function () { refreshCartUI(/*openDrawerIfPossible=*/ true); }, 50);
+          }
+        }
+      } catch (e) {
+        console.warn('cart fetch wrapper error', e);
+      }
+      return res;
+    });
+  };
+
+  // Also attach delegated click handler as a fallback if theme doesn't use AJAX
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-add-to-cart="true"], .add-to-cart, [data-action="add-to-cart"]');
+    if (!btn) return;
+    // If the theme already uses AJAX, our fetch wrapper will catch it.
+    // But do a defensive add here to ensure UI updates when our earlier delegated handler was absent.
+    setTimeout(function () { refreshCartUI(false); }, 200);
+  }, false);
+
+})();
+</script>
+    
+  	</body>
+</html>

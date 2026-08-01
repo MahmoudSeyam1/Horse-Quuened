@@ -1,0 +1,729 @@
+{%- liquid
+  # Robust collection fallback
+  assign target_collection = collections['all']
+  unless target_collection
+    assign target_collection = collections.first
+  endunless
+
+  unless collection
+    assign collection = target_collection
+  endunless
+
+  # total results count (sum of all collections for the toolbar)
+  assign total_products_count = 0
+  for c in collections
+    assign total_products_count = total_products_count | plus: c.products_count
+  endfor
+
+  # active filters counter
+  assign active_filters_count = 0
+  for f in collection.filters
+    assign active_filters_count = active_filters_count | plus: f.active_values.size
+  endfor
+
+
+    for block in section.blocks
+    assign block_position = block.settings.position
+    if block_position > total_grid_positions
+      continue
+    endif
+    endfor
+-%}
+
+<style>
+  :root { --accent: #A54399; }
+
+  /* Toolbar */
+  .collection-navigation-wrapper{ max-width:1300px; margin:0 auto; padding:0 20px; margin-top:100px;}
+  .collection-toolbar{ display:flex; justify-content:space-between; align-items:center; height:64px; border-top:1px solid #eee; border-bottom:1px solid #eee; gap:20px; }
+  .collection-filter-trigger{ display:flex; align-items:center; gap:10px; background:none; border:none; color:var(--accent); font-weight:600; cursor:pointer; font-size:15px; padding:10px 8px; }
+  .collection-filter-trigger svg{ width:22px; height:22px; flex:0 0 22px; }
+  .collection-results-count{ font-size:12px; color:#777; text-transform:uppercase; letter-spacing:0.6px; }
+
+  /* Drawer - Changed to left side */
+  .desktop-filters-sidebar{ display:none; position:fixed; top:0; left:0; width:340px; height:100vh; z-index:1200; background:#fff; box-shadow:8px 0 30px rgba(0,0,0,0.08); overflow:auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  .desktop-filters-sidebar.active{ display:block; }
+  .filter-sidebar-header{ display:flex; justify-content:space-between; align-items:center; padding:20px 22px; border-bottom:1px solid #f0f0f0; }
+  .filter-sidebar-header h3{ margin:0; color:var(--accent); font-size:20px; font-weight:700; display:flex; align-items:center; gap:10px; }
+  .close-filter-sidebar{ background:none; border:0; font-size:20px; color:#666; cursor:pointer; }
+
+  /* Active tags + clear all */
+  .active-filters{ padding:12px 22px; border-bottom:1px solid #f0f0f0; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .active-filter-tag{ background:#fff; border:1px solid #f1d7ee; color:var(--accent); padding:6px 10px; border-radius:16px; font-size:13px; display:flex; align-items:center; gap:8px; }
+  .remove-filter{ background:none; border:0; color:var(--accent); cursor:pointer; font-weight:600; }
+  .clear-all-filters{ margin-left:auto; background:none; border:0; color:#444; text-decoration:underline; cursor:pointer; font-size:13px; }
+
+  /* Groups */
+  .filter-group{ border-bottom:1px solid #f6f6f6; }
+  .filter-group-header{ display:flex; justify-content:space-between; align-items:center; padding:16px 22px; }
+  .filter-group-title{ margin:0; color:var(--accent); font-weight:700; font-size:15px; }
+  .filter-toggle-btn{ background:none; border:0; font-size:18px; color:#666; width:36px; height:36px; cursor:pointer; display:flex; align-items:center; justify-content:center; border-radius:6px; }
+  .filter-toggle-btn:hover{ background:#fbf6fb; }
+
+  .filter-group-content{ padding:8px 22px 18px; }
+  .filter-group-content.collapsed{ display:none; }
+
+  /* Use default native checkbox look */
+  .filter-option{ display:flex; align-items:center; gap:12px; padding:8px 0; }
+  .filter-option input[type="checkbox"]{ width:18px; height:18px; margin:0; }
+  .filter-label{ font-size:14px; color:#333; display:flex; align-items:center; gap:8px; }
+  .filter-count{ color:#888; font-size:13px; margin-left:4px; }
+
+  /* Price slider with number inputs */
+  .price-slider-wrap{ padding-top:10px; }
+  .range-track{ position:relative; height:36px; display:flex; align-items:center; }
+  .range-bar{ position:absolute; left:12px; right:12px; height:6px; background:#eee; border-radius:6px; }
+  .range-highlight{ position:absolute; height:6px; border-radius:6px; background:var(--accent); }
+  .range-thumb{ -webkit-appearance:none; appearance:none; width:18px; height:18px; border-radius:50%; background:var(--accent); border:4px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,0.12); position:absolute; transform:translate(-50%, -6px); pointer-events:none; }
+  input[type="range"]{ -webkit-appearance:none; appearance:none; position:absolute; left:0; right:0; width:100%; height:36px; background:transparent; margin:0; }
+  input[type="range"]::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:18px; height:18px; border-radius:50%; background:transparent; cursor:pointer; }
+  input[type="range"]:focus{ outline:none; }
+
+  /* Price input boxes */
+  .price-inputs{ display:flex; gap:12px; margin-top:15px; }
+  .price-input-group{ flex:1; }
+  .price-input-group label{ display:block; font-size:12px; color:#666; margin-bottom:4px; }
+  .price-input{ width:100%; padding:8px 10px; border:1px solid #ddd; border-radius:4px; font-size:14px; }
+  .price-input:focus{ outline:none; border-color:var(--accent); }
+
+  .apply-note{ font-size:13px; color:#666; padding:10px 22px 18px; }
+
+  /* Product Grid */
+  .product-grid { 
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 20px;
+    padding: 20px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+  .product-card {
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+    height:620px;
+  }
+  .product-image {
+    width: 100%;
+    height: 388px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .product-content{
+    width: 385px;
+    height: 216px;
+    gap: 16px;
+  }
+  .product-title {
+    font-family: Alexandria;
+    font-weight: 300;
+    font-style: Light;
+    font-size: 16px;
+    leading-trim: NONE;
+    line-height: 24px;
+    letter-spacing: 0%;
+    text-align: center;
+
+  }
+  .ai-product-description{
+    color: #B3B3B3;
+    font-size: 14px;
+    line-height: 22px;
+    text-align: center;
+    margin: 10px 0;
+  }
+  .product-price {
+    font-family: Alexandria;
+    font-weight: 300;
+    font-style: Light;
+    font-size: 20px;
+    leading-trim: NONE;
+    line-height: 140%;
+    letter-spacing: 0%;
+    text-align: center;
+    text-transform: capitalize;
+    color: #A54399;
+
+  }
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.8);
+    z-index: 1300;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    color: var(--accent);
+  }
+  .loading-overlay.active {
+    display: flex;
+  }
+
+  /* Overlay */
+  .filter-overlay{ display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.45); z-index:1100; }
+  .filter-overlay.active{ display:block; }
+
+  @media (max-width:768px){
+    .desktop-filters-sidebar{ width:100%; }
+    .filter-sidebar-header h3{ font-size:18px; }
+  }
+</style>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loading-overlay">
+  <div>Loading products...</div>
+</div>
+
+<!-- Toolbar -->
+<div class="collection-navigation-wrapper">
+  <div class="collection-toolbar">
+    <button id="sort-filter-button" class="collection-filter-trigger" aria-controls="desktop-filters-sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M6 3v5M18 16v5M6 16v5M18 3v13M12 7v-4M12 21v-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="6" cy="18" r="1.8" fill="currentColor"/>
+        <circle cx="12" cy="3.2" r="1.8" fill="currentColor"/>
+        <circle cx="18" cy="15.6" r="1.8" fill="currentColor"/>
+      </svg>
+      <span>Sort and Filter</span>
+    </button>
+
+    <div class="collection-results-count" id="results-count">{{ total_products_count }} RESULTS</div>
+  </div>
+</div>
+
+<!-- Drawer -->
+<div id="desktop-filters-sidebar" class="desktop-filters-sidebar" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="filter-sidebar-header">
+    <h3>
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true">
+        <path d="M6 3v5M18 16v5M6 16v5M18 3v13M12 7v-4M12 21v-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="6" cy="18" r="1.8" fill="currentColor"/>
+        <circle cx="12" cy="3.2" r="1.8" fill="currentColor"/>
+        <circle cx="18" cy="15.6" r="1.8" fill="currentColor"/>
+      </svg>
+      Sort and Filter
+    </h3>
+    <button id="close-filter-sidebar" class="close-filter-sidebar" aria-label="Close filters">×</button>
+  </div>
+
+  <!-- Active filters row & Clear all -->
+  <div class="active-filters" id="active-filters">
+    {%- assign displayed = false -%}
+    {%- if request.params.product_type -%}
+      {%- for t in request.params.product_type -%}
+        <span class="active-filter-tag">{{ t }} <button class="remove-filter" data-param="product_type" data-value="{{ t }}">×</button></span>
+        {%- assign displayed = true -%}
+      {%- endfor -%}
+    {%- endif -%}
+    {%- if request.params.available -%}
+      {%- for v in request.params.available -%}
+        <span class="active-filter-tag">{% if v == '1' %}Available{% else %}Unavailable{% endif %} <button class="remove-filter" data-param="available" data-value="{{ v }}">×</button></span>
+        {%- assign displayed = true -%}
+      {%- endfor -%}
+    {%- endif -%}
+    {%- if request.params.price_min or request.params.price_max -%}
+      <span class="active-filter-tag">Price
+        {%- if request.params.price_min -%} ≥ {{ request.params.price_min }}{% endif -%}
+        {%- if request.params.price_max -%} ≤ {{ request.params.price_max }}{% endif -%}
+        <button class="remove-filter" data-param="price_min">×</button>
+      </span>
+      {%- assign displayed = true -%}
+    {%- endif -%}
+
+    {%- if displayed == false -%}
+      <div style="color:#888; font-size:13px;">No filters applied</div>
+    {%- endif -%}
+
+    <button id="clear-all-filters" class="clear-all-filters" aria-label="Clear all filters">Clear All</button>
+  </div>
+
+  <form id="collection-filters-form" aria-label="Collection filters">
+    <!-- Product type -->
+    <div class="filter-group" data-group="product_type">
+      <div class="filter-group-header">
+        <h4 class="filter-group-title">Product type</h4>
+        <button type="button" class="filter-toggle-btn" data-toggle-button aria-expanded="true">−</button>
+      </div>
+
+      <div class="filter-group-content" data-group-content>
+        {%- comment -%} Loop through shop.types and skip the first one %}{%- endcomment -%}
+        {%- for ptype in shop.types -%}
+          {%- if forloop.first -%}{%- continue -%}{%- endif -%}
+          {%- assign cnt = 0 -%}
+          {%- for p in collection.products -%}
+            {%- if p.type == ptype -%}
+              {%- assign cnt = cnt | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if cnt > 0 -%}
+            <div class="filter-option">
+              <!-- keep url_encoded value for params, and also include raw data-value -->
+              <input type="checkbox" name="product_type" id="ptype-{{ forloop.index }}" value="{{ ptype | url_encode }}" data-value="{{ ptype }}" aria-label="{{ ptype }}">
+              <label for="ptype-{{ forloop.index }}" class="filter-label">{{ ptype }} <span class="filter-count">({{ cnt }})</span></label>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <!-- Availability -->
+    <div class="filter-group" data-group="availability">
+      <div class="filter-group-header">
+        <h4 class="filter-group-title">Availability</h4>
+        <button type="button" class="filter-toggle-btn" data-toggle-button aria-expanded="false">+</button>
+      </div>
+
+      <div class="filter-group-content collapsed" data-group-content>
+        <div class="filter-option">
+          <input type="checkbox" name="available" id="avail-1" value="1" aria-label="Available">
+          <label for="avail-1" class="filter-label">Available</label>
+        </div>
+        <div class="filter-option">
+          <input type="checkbox" name="available" id="avail-0" value="0" aria-label="Unavailable">
+          <label for="avail-0" class="filter-label">Unavailable</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Price with slider and number inputs -->
+    <div class="filter-group" data-group="price">
+      <div class="filter-group-header">
+        <h4 class="filter-group-title">Price</h4>
+        <button type="button" class="filter-toggle-btn" data-toggle-button aria-expanded="true">−</button>
+      </div>
+
+      <div class="filter-group-content" data-group-content>
+        <div class="price-slider-wrap">
+          <div class="range-track" id="price-range-track">
+            <div class="range-bar"></div>
+            <div class="range-highlight" id="range-highlight" style="left:0; right:0;"></div>
+            <div class="range-thumb" id="thumb-min" style="left:0;"></div>
+            <div class="range-thumb" id="thumb-max" style="left:100%;"></div>
+
+            <input type="range" id="range-min" min="0" max="1000" step="1" value="{{ request.params.price_min | default: 0 }}">
+            <input type="range" id="range-max" min="0" max="1000" step="1" value="{{ request.params.price_max | default: 1000 }}">
+          </div>
+          
+          <!-- Price input boxes -->
+          <div class="price-inputs">
+            <div class="price-input-group">
+              <label for="price-min-input">From</label>
+              <input type="number" id="price-min-input" class="price-input" min="0" max="1000" step="1" value="{{ request.params.price_min | default: 0 }}" placeholder="0">
+            </div>
+            <div class="price-input-group">
+              <label for="price-max-input">To</label>
+              <input type="number" id="price-max-input" class="price-input" min="0" max="1000" step="1" value="{{ request.params.price_max | default: 1000 }}" placeholder="1000">
+            </div>
+          </div>
+          
+          <div class="apply-note">Drag the handles or enter values to filter by price — results update automatically.</div>
+        </div>
+      </div>
+    </div>
+
+  </form>
+</div>
+
+<!-- Overlay -->
+<div id="filter-overlay" class="filter-overlay" aria-hidden="true"></div>
+
+
+
+<!-- Product Grid (fixed) -->
+<div class="product-grid" data-body-grid id="product-grid">
+  {% assign products_per_row_desktop = section.settings.products-per-row--desktop | default: 3 %}
+  {% assign idx = 0 %}
+  {% for product in collection.products %}
+    {% assign idx = forloop.index %}
+
+    {% if idx == 4 %}
+      {% render 'one-review' %}
+    {% endif %}
+
+    <div class="product-card"
+         data-product-type="{{ product.type }}"
+         data-type-normalized="{{ product.type | downcase | strip }}"
+         data-price-cents="{{ product.price }}"
+         data-price="{{ product.price | divided_by: 100 }}"
+         data-available="{% if product.available %}1{% else %}0{% endif %}">
+      <a href="{{ product.url }}" class="product-link" aria-label="{{ product.title }}">
+        {% if product.featured_image %}
+          <img src="{{ product.featured_image | img_url: '300x300' }}" alt="{{ product.featured_image.alt }}" class="product-image">
+        {% else %}
+          <div class="product-image" style="background:#f5f5f5; display:flex; align-items:center; justify-content:center;">
+            <span>No image</span>
+          </div>
+        {% endif %}
+        <div class="product-content">
+          <h3 class="product-title">{{ product.title }}</h3>
+          <ul class="ai-product-description">
+            {% if product.metafields.custom.custom_benefit_1 %}<li> . {{ product.metafields.custom.custom_benefit_1 }}</li>{% endif %}
+            {% if product.metafields.custom.custom_benefit_2 %}<li> . {{ product.metafields.custom.custom_benefit_2 }}</li>{% endif %}
+            {% if product.metafields.custom.custom_benefit_3 %}<li> . {{ product.metafields.custom.custom_benefit_3 }}</li>{% endif %}
+          </ul>
+          <p class="product-type" style="font-size:12px; color:#666;">{{ product.variants.first.title | default: "Unknown" }}</p>
+          <p class="product-price">{{ product.price | money }}</p>
+        </div>
+      </a>
+    </div>
+  {% endfor %}
+</div>
+
+
+<script>
+(function () {
+  // Elements
+  const btnOpen = document.getElementById('sort-filter-button');
+  const drawer = document.getElementById('desktop-filters-sidebar');
+  const btnClose = document.getElementById('close-filter-sidebar');
+  const overlay = document.getElementById('filter-overlay');
+  const form = document.getElementById('collection-filters-form');
+  const resultsCount = document.getElementById('results-count');
+  const loadingOverlay = document.getElementById('loading-overlay');
+  const activeFiltersContainer = document.getElementById('active-filters');
+  const clearAllTop = document.getElementById('clear-all-filters');
+
+  const productGrid = document.getElementById('product-grid');
+  if (!productGrid) return;
+  const allProductCards = Array.from(productGrid.querySelectorAll('.product-card'));
+  const TOTAL = allProductCards.length;
+
+  // Drawer helpers
+  function setDrawer(open) {
+    if (!drawer || !overlay || !btnOpen) return;
+    if (open) {
+      drawer.classList.add('active');
+      overlay.classList.add('active');
+      drawer.setAttribute('aria-hidden', 'false');
+      btnOpen.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    } else {
+      drawer.classList.remove('active');
+      overlay.classList.remove('active');
+      drawer.setAttribute('aria-hidden', 'true');
+      btnOpen.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+  }
+  if (btnOpen) btnOpen.addEventListener('click', () => setDrawer(true));
+  if (btnClose) btnClose.addEventListener('click', () => setDrawer(false));
+  if (overlay) overlay.addEventListener('click', () => setDrawer(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
+
+  // Toggle groups
+  document.querySelectorAll('[data-toggle-button]').forEach(btn => {
+    const content = btn.closest('.filter-group').querySelector('[data-group-content]');
+    if (content.classList.contains('collapsed')) {
+      btn.textContent = '+';
+      btn.setAttribute('aria-expanded', 'false');
+    } else {
+      btn.textContent = '−';
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const collapsed = content.classList.toggle('collapsed');
+      btn.textContent = collapsed ? '+' : '−';
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    });
+  });
+
+  // Price controls
+  const rMin = document.getElementById('range-min');
+  const rMax = document.getElementById('range-max');
+  const inputMin = document.getElementById('price-min-input');
+  const inputMax = document.getElementById('price-max-input');
+  const highlight = document.getElementById('range-highlight');
+  const thumbMin = document.getElementById('thumb-min');
+  const thumbMax = document.getElementById('thumb-max');
+
+  const MIN = rMin ? parseInt(rMin.min || 0, 10) : 0;
+  const MAX = rMin ? parseInt(rMin.max || 1000, 10) : 1000;
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  function updateThumbs() {
+    if (!rMin || !rMax || !highlight || !thumbMin || !thumbMax) return;
+    let vMin = parseInt(rMin.value, 10); if (isNaN(vMin)) vMin = MIN;
+    let vMax = parseInt(rMax.value, 10); if (isNaN(vMax)) vMax = MAX;
+    if (vMin > vMax) { const t = vMin; vMin = vMax; vMax = t; }
+    const pMin = ((vMin - MIN) / (MAX - MIN)) * 100;
+    const pMax = ((vMax - MIN) / (MAX - MIN)) * 100;
+    thumbMin.style.left = `calc(${pMin}% )`;
+    thumbMax.style.left = `calc(${pMax}% )`;
+    highlight.style.left = `calc(${pMin}% + 12px)`;
+    highlight.style.right = `calc(${100 - pMax}% + 12px)`;
+    // reflect into number inputs
+    if (inputMin) inputMin.value = vMin;
+    if (inputMax) inputMax.value = vMax;
+  }
+
+  function normalizeString(s) {
+    return String(s || '').toLowerCase().replace(/\u00A0/g, ' ').trim(); // handle NBSP
+  }
+
+  function cardPrice(card) {
+    const p = card.dataset.price;
+    const pCents = card.dataset.priceCents;
+    if (p !== undefined && p !== '') {
+      const n = Number(p);
+      if (!isNaN(n)) return n;
+    }
+    if (pCents !== undefined && pCents !== '') {
+      const n = Number(pCents);
+      if (!isNaN(n)) return n / 100;
+    }
+    return 0;
+  }
+
+  // Apply filters (reads slider DOM values directly)
+  function applyFilters() {
+    if (loadingOverlay) loadingOverlay.classList.add('active');
+
+    // Gather selected types (normalize by data-value if present)
+    const checkedTypeEls = form ? Array.from(form.querySelectorAll('input[name="product_type"]:checked')) : [];
+    const selectedTypes = checkedTypeEls.map(cb => {
+      const raw = cb.getAttribute('data-value') || cb.value || '';
+      try { return normalizeString(decodeURIComponent(raw)); } catch (e) { return normalizeString(raw); }
+    });
+
+    // Gather availability
+    const checkedAvailEls = form ? Array.from(form.querySelectorAll('input[name="available"]:checked')) : [];
+    const selectedAvails = checkedAvailEls.map(cb => String(cb.value));
+
+    // Read price values directly from range inputs (fallback to MIN/MAX)
+    const pmin = (rMin && rMin.value !== undefined) ? Number(rMin.value) : MIN;
+    const pmax = (rMax && rMax.value !== undefined) ? Number(rMax.value) : MAX;
+    const minVal = isNaN(pmin) ? MIN : pmin;
+    const maxVal = isNaN(pmax) ? MAX : pmax;
+
+    let visible = 0;
+
+    allProductCards.forEach(card => {
+      const typeNorm = normalizeString(card.dataset.typeNormalized || card.dataset.productType || '');
+      const cardAvail = (card.dataset.available === '1' || card.dataset.available === 'true') ? '1' : '0';
+      const price = cardPrice(card);
+
+      const typeOK = (selectedTypes.length === 0) ? true : selectedTypes.indexOf(typeNorm) !== -1;
+      const availOK = (selectedAvails.length === 0) ? true : selectedAvails.indexOf(cardAvail) !== -1;
+      const priceOK = (price >= minVal) && (price <= maxVal);
+
+      if (typeOK && availOK && priceOK) {
+        card.style.display = '';
+        visible++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    // Update results count (if none of filters applied show TOTAL)
+    if (resultsCount) {
+      const hasAnyFilter = selectedTypes.length || selectedAvails.length || (minVal !== MIN) || (maxVal !== MAX);
+      resultsCount.textContent = hasAnyFilter ? `${visible} RESULTS` : `${TOTAL} RESULTS`;
+    }
+
+    // Update URL params (preserve sort_by)
+    const url = new URL(window.location.href);
+    const existingSort = (new URL(window.location.href)).searchParams.get('sort_by');
+    url.search = '';
+    if (existingSort) url.searchParams.set('sort_by', existingSort);
+    // product_type: append checkbox values (encoded)
+    checkedTypeEls.forEach(cb => { if (cb.value) url.searchParams.append('product_type', cb.value); });
+    // available
+    checkedAvailEls.forEach(cb => { if (cb.value) url.searchParams.append('available', cb.value); });
+    // price
+    if (minVal !== MIN) url.searchParams.set('price_min', minVal);
+    if (maxVal !== MAX) url.searchParams.set('price_max', maxVal);
+
+    window.history.replaceState({}, '', url.toString());
+
+    // rebuild active filters UI
+    rebuildActiveFiltersUI({
+      types: checkedTypeEls.map(cb => cb.getAttribute('data-value') || cb.value || ''),
+      avails: checkedAvailEls.map(cb => cb.value),
+      price_min: minVal,
+      price_max: maxVal
+    });
+
+    if (loadingOverlay) setTimeout(() => loadingOverlay.classList.remove('active'), 60);
+  }
+
+  // Build active filters UI and attach remove handlers via delegation
+  function rebuildActiveFiltersUI(state) {
+    const parts = [];
+    const types = (state && state.types) ? state.types : [];
+    const avails = (state && state.avails) ? state.avails : [];
+    const pmin = (state && state.price_min) ? state.price_min : undefined;
+    const pmax = (state && state.price_max) ? state.price_max : undefined;
+
+    types.forEach(t => {
+      const disp = String(t || '');
+      parts.push(`<span class="active-filter-tag">${disp} <button class="remove-filter" data-param="product_type" data-value="${encodeURIComponent(disp)}">×</button></span>`);
+    });
+
+    avails.forEach(a => {
+      const label = a === '1' ? 'Available' : 'Unavailable';
+      parts.push(`<span class="active-filter-tag">${label} <button class="remove-filter" data-param="available" data-value="${a}">×</button></span>`);
+    });
+
+    if ((typeof pmin !== 'undefined' && Number(pmin) !== MIN) || (typeof pmax !== 'undefined' && Number(pmax) !== MAX)) {
+      let txt = 'Price';
+      if (typeof pmin !== 'undefined' && Number(pmin) !== MIN) txt += ` ≥ ${pmin}`;
+      if (typeof pmax !== 'undefined' && Number(pmax) !== MAX) txt += ` ≤ ${pmax}`;
+      parts.push(`<span class="active-filter-tag">${txt} <button class="remove-filter" data-param="price_min">×</button></span>`);
+    }
+
+    if (parts.length === 0) {
+      activeFiltersContainer.innerHTML = `<div style="color:#888; font-size:13px;">No filters applied</div>
+        <button id="clear-all-filters" class="clear-all-filters" aria-label="Clear all filters">Clear All</button>`;
+    } else {
+      activeFiltersContainer.innerHTML = parts.join('') + `<button id="clear-all-filters" class="clear-all-filters" aria-label="Clear all filters">Clear All</button>`;
+    }
+  }
+
+  // Active filters area delegation
+  activeFiltersContainer.addEventListener('click', function (e) {
+    const rem = e.target.closest('.remove-filter');
+    if (rem) {
+      e.preventDefault();
+      const param = rem.dataset.param;
+      const value = rem.dataset.value;
+      if (param === 'product_type') {
+        const all = form.querySelectorAll('input[name="product_type"]');
+        all.forEach(cb => {
+          const raw = cb.getAttribute('data-value') || '';
+          try {
+            if (cb.value === value || decodeURIComponent(value) === raw || normalizeString(raw) === normalizeString(decodeURIComponent(value))) {
+              cb.checked = false;
+            }
+          } catch (err) {
+            if (cb.value === value || raw === value) cb.checked = false;
+          }
+        });
+      } else if (param === 'available') {
+        const el = form.querySelector(`input[name="available"][value="${value}"]`);
+        if (el) el.checked = false;
+      } else if (param && param.indexOf('price') === 0) {
+        if (rMin) rMin.value = MIN;
+        if (rMax) rMax.value = MAX;
+        if (inputMin) inputMin.value = MIN;
+        if (inputMax) inputMax.value = MAX;
+        updateThumbs();
+      }
+      applyFilters();
+      return;
+    }
+
+    const clearBtn = e.target.closest('#clear-all-filters');
+    if (clearBtn) {
+      e.preventDefault();
+      if (form) form.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+      if (rMin) rMin.value = MIN;
+      if (rMax) rMax.value = MAX;
+      if (inputMin) inputMin.value = MIN;
+      if (inputMax) inputMax.value = MAX;
+      updateThumbs();
+      applyFilters();
+    }
+  });
+
+  // Checkbox change handlers
+  if (form) {
+    form.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () => applyFilters());
+    });
+  }
+
+  // Price input handlers
+  let priceTimeout;
+  function onPriceChange() {
+    updateThumbs();
+    clearTimeout(priceTimeout);
+    priceTimeout = setTimeout(() => applyFilters(), 200);
+  }
+  if (rMin && rMax) {
+    rMin.addEventListener('input', onPriceChange);
+    rMax.addEventListener('input', onPriceChange);
+  }
+  if (inputMin && inputMax) {
+    inputMin.addEventListener('input', function () {
+      let v = clamp(parseInt(this.value, 10) || MIN, MIN, MAX);
+      if (rMax && v > Number(rMax.value)) v = Number(rMax.value);
+      if (rMin) rMin.value = v;
+      onPriceChange();
+    });
+    inputMax.addEventListener('input', function () {
+      let v = clamp(parseInt(this.value, 10) || MAX, MIN, MAX);
+      if (rMin && v < Number(rMin.value)) v = Number(rMin.value);
+      if (rMax) rMax.value = v;
+      onPriceChange();
+    });
+  }
+
+  // initial setup: update thumbs and set controls from URL, then apply filters
+  function initFromUrlAndApply() {
+    try {
+      const url = new URL(window.location.href);
+
+      // product_type params
+      const ptypes = url.searchParams.getAll('product_type') || [];
+      if (ptypes.length && form) {
+        const allTypeInputs = Array.from(form.querySelectorAll('input[name="product_type"]'));
+        allTypeInputs.forEach(cb => {
+          const cbVal = cb.value || '';
+          const cbRaw = cb.getAttribute('data-value') || '';
+          let should = false;
+          ptypes.forEach(p => {
+            try {
+              const dec = decodeURIComponent(p);
+              if (p === cbVal || dec === cbRaw || normalizeString(dec) === normalizeString(cbRaw) || normalizeString(p) === normalizeString(cbRaw)) should = true;
+            } catch (e) {
+              if (p === cbVal || normalizeString(p) === normalizeString(cbRaw)) should = true;
+            }
+          });
+          cb.checked = !!should;
+        });
+      }
+
+      // availability
+      const avs = url.searchParams.getAll('available') || [];
+      if (avs.length && form) {
+        avs.forEach(a => {
+          const el = form.querySelector(`input[name="available"][value="${a}"]`);
+          if (el) el.checked = true;
+        });
+      }
+
+      // price params
+      const pm = url.searchParams.get('price_min');
+      const pM = url.searchParams.get('price_max');
+      if (pm !== null && rMin) rMin.value = clamp(parseInt(pm, 10) || MIN, MIN, MAX);
+      if (pM !== null && rMax) rMax.value = clamp(parseInt(pM, 10) || MAX, MIN, MAX);
+      updateThumbs();
+
+      // final apply
+      applyFilters();
+    } catch (err) {
+      console.warn('initFromUrlAndApply error', err);
+      // fall back to defaults and show all
+      if (form) form.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+      if (rMin) rMin.value = MIN;
+      if (rMax) rMax.value = MAX;
+      if (inputMin) inputMin.value = MIN;
+      if (inputMax) inputMax.value = MAX;
+      updateThumbs();
+      applyFilters();
+    }
+  }
+
+  // kick off
+  updateThumbs();
+  initFromUrlAndApply();
+
+})();
+</script>

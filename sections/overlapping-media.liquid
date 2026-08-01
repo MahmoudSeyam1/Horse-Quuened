@@ -1,0 +1,439 @@
+{%- liquid
+  assign animation_enabled = section.settings.animation-enabled
+  assign bg_img = section.settings.background_img
+  assign mob_bg_img = section.settings.mobile-background_img
+  assign mob_bg_position = section.settings.mobile-background_position
+  assign border = section.settings.border
+  assign container_width = section.settings.container-width
+  assign description = section.settings.description
+  assign heading_type = section.settings.heading-type
+  assign highlight_color = section.settings.highlight-color
+  assign highlight_text = section.settings.highlight-text
+  assign highlight_type = section.settings.highlight-type
+  assign image_offset = section.settings.image-offset | divided_by: 2
+  assign link_text = section.settings.link-text
+  assign link_url = section.settings.link-url
+  assign mobile_spacing_above = section.settings.mobile-spacing-above
+  assign mobile_spacing_below = section.settings.mobile-spacing-below
+  assign mobile_text_alignment = section.settings.mobile-text-alignment
+  assign overlay_style = section.settings.overlay-style
+  assign overline = section.settings.overline
+  assign reverse_layout = section.settings.reverse-layout
+  assign spacing_above = section.settings.spacing-above
+  assign spacing_below = section.settings.spacing-below
+  assign text_alignment = section.settings.text-alignment
+  assign text_column_width = section.settings.text-column-width
+  assign title = section.settings.title
+  assign white_text = true
+
+  assign loading = 'lazy'
+  if section.index < 3
+    assign loading = 'eager'
+  endif
+
+  capture sizes
+    render 'utils', name: 'sizes', container_width: container_width, additional_padding: text_column_width, columns: 2, mobile_columns: 1, mobile_column_spacing: 0
+  endcapture
+-%}
+
+{%- capture blocks -%}
+  {%- for block in section.blocks -%}
+    <div class="overlapping-media--block" {{ block.shopify_attributes }}>
+      {%- liquid
+        if block.type == 'image'
+          assign block_image = block.settings.image
+          assign block_mobile_image = block.settings.mobile-image
+
+          if block_image
+            render 'image', image: block_image, mobile_image: block_mobile_image, display_type: 'original', loading: loading, sizes: sizes
+          else
+            render 'placeholder', type: 'lifestyle', placeholder_index: forloop.index, display_type: 'original', overlay_style: 'darken-bottom'
+          endif
+        elsif block.type == 'video'
+          assign block_video_upload = block.settings.video-upload
+          assign block_video_url = block.settings.video-url
+
+          assign block_overlay_style = ''
+          if block_video_upload == blank and block_video_url == blank
+            assign block_overlay_style = 'darken-bottom'
+          endif
+
+          render 'video', autoplay: true, id: block.id, video_upload: block_video_upload, video_url: block_video_url, display_type: 'original', mobile_display_type: 'original', overlay_style: block_overlay_style
+        endif
+      -%}
+    </div>
+  {%- endfor -%}
+{%- endcapture -%}
+
+<style>
+.section--overlapping-media .overlapping-media--root {
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: 80px 0;
+  height: auto;
+}
+
+/* Desktop background */
+.section--overlapping-media .overlapping-media--root {
+  {% if bg_img != blank %}
+    background-image: url('{{ bg_img | image_url }}');
+  {% endif %}
+}
+
+/* Mobile background */
+@media (max-width: 749px) {
+  .section--overlapping-media .overlapping-media--root {
+    {% if mob_bg_img != blank %}
+      background-image: url('{{ mob_bg_img | image_url }}') !important;
+      background-position: {{ mob_bg_position | default: 'center center' }} !important;
+    {% else %}
+      background-image: url('{{ bg_img | image_url }}') !important;
+    {% endif %}
+  }
+}
+
+/* Overlay background dim */
+.section--overlapping-media .overlapping-media--root::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  z-index: 0;
+}
+
+/* DESKTOP: Side by side layout */
+.overlapping-media--wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  gap: 24px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 1;
+  position: relative;
+}
+
+/* Image block - Desktop */
+.overlapping-media--blocks {
+  flex: 0 0 55%;
+  border-radius: 12px;
+  overflow: hidden;
+  height: auto;
+}
+
+/* Make sure any picture/img returned by the 'image' snippet is full-width */
+.overlapping-media--blocks img,
+.overlapping-media--blocks picture,
+.overlapping-media--blocks .image {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  display: block;
+}
+
+/* Text content - Desktop */
+.overlapping-media--text {
+  flex: 1;
+  text-align: center;
+  max-width: 529px;
+  color: #fff;
+  padding: 20px;
+}
+
+.overlapping-media--title {
+  font-family: Alexandria;
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 140%;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.overlapping-media--description {
+  font-family: Alexandria;
+  font-weight: 300;
+  font-style: Light;
+  font-size: 16px;
+  leading-trim: NONE;
+  line-height: 24px;
+  letter-spacing: 0%;
+  text-align: center;
+  color: #FFFFFF;
+  margin-bottom: 24px;
+}
+
+/* Button */
+.overlapping-media--button {
+  background-color: #E4CBE1;
+  color: #A54399 !important;
+  border-radius: 4px;
+  padding: 12px 20px;
+  display: inline-block;
+  transition: all 0.3s ease;
+  font-family: Alexandria;
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0%;
+  text-decoration: none;
+}
+
+.overlapping-media--button:hover {
+  opacity: 0.85;
+  transform: translateY(-2px);
+}
+
+/* Tablets */
+@media (max-width: 1024px) {
+  .overlapping-media--wrapper {
+    flex-direction: column;
+    gap: 48px;
+    padding: 0 24px;
+  }
+  .overlapping-media--blocks {
+    flex: none;
+    width: 80%;
+    max-width: 500px;
+  }
+  .overlapping-media--text {
+    max-width: 90%;
+    text-align: center;
+  }
+}
+
+/* MOBILE ONLY: Centered image layout */
+@media (max-width: 749px) {
+  .overlapping-media--wrapper {
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    padding: 0 16px;
+  }
+
+  /* Centered image block on mobile only */
+  .overlapping-media--blocks {
+    display: block;
+    max-width: 327px !important;
+    height: 352px !important;
+    margin: 0 auto;
+    border-radius: 12px;
+    overflow: hidden;
+    flex: none !important; /* Override desktop flex */
+  }
+
+  /* target picture / img output from the image snippet */
+  .overlapping-media--blocks picture,
+  .overlapping-media--blocks img,
+  .overlapping-media--blocks .image {
+    width: 327px !important;
+    max-width: 327px !important;
+    height: 352px !important;
+    object-fit: cover !important;
+    display: block;
+    transform: none !important;
+  }
+
+  /* Centered text on mobile */
+  .overlapping-media--text {
+    width: 100%;
+    max-width: 327px;
+    padding: 0;
+    text-align: center;
+    margin: 0 auto;
+    flex: none !important; /* Override desktop flex */
+  }
+
+  .overlapping-media--title {
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+
+  .overlapping-media--description {
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .overlapping-media--button {
+    font-size: 14px;
+    padding: 10px 18px;
+  }
+}
+</style>
+
+<div
+  class="overlapping-media--root"
+  data-section-id="{{ section.id }}"
+>
+  <div class="overlapping-media--wrapper" data-container="panel" data-mobile-columns="1">
+    {%- unless blocks == blank -%}
+      <div class="overlapping-media--blocks">
+        {{- blocks -}}
+      </div>
+    {%- endunless -%}
+
+    <div
+      class="overlapping-media--text"
+      data-container="block"
+      data-text-color="white"
+      data-text-alignment="{{ text_alignment }}"
+      data-mobile-text-alignment="{{ mobile_text_alignment }}"
+    >
+      {%- unless title == blank -%}
+        <h2 class="overlapping-media--title" data-item="{{ heading_type }}">
+          {%- render 'utils',
+            name: 'highlighted-text',
+            text: title,
+            highlight_color: highlight_color,
+            highlight_text: highlight_text,
+            highlight_type: highlight_type
+          -%}
+        </h2>
+      {%- endunless -%}
+
+      {%- unless description == blank -%}
+        <div class="overlapping-media--description">
+          {{- description -}}
+        </div>
+      {%- endunless -%}
+
+      {%- unless link_text == blank -%}
+        <a
+          class="overlapping-media--button"
+          href="/pages/updated-about-us"
+        >
+          <span>{{- link_text -}}</span>
+        </a>
+      {%- endunless -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Overlapping media",
+  "class": "section--overlapping-media",
+  "settings": [
+    {
+      "type": "header",
+      "content": "General layout"
+    },
+    {
+      "id": "border",
+      "label": "Border",
+      "type": "select",
+      "options": [
+        { "label": "Top", "value": "top" },
+        { "label": "Bottom", "value": "bottom" },
+        { "label": "Both", "value": "both" },
+        { "label": "None", "value": "none" }
+      ],
+      "default": "none"
+    },
+    {
+      "id": "background_img",
+      "label": "Background image",
+      "type": "image_picker"
+    },
+    {
+      "id": "mobile-background_img",
+      "label": "Mobile Background image",
+      "type": "image_picker"
+    },
+    {
+      "id": "mobile-background_position",
+      "label": "Mobile Background Position",
+      "type": "text",
+      "default": "100% 0%",
+      "info": "Use values like: center center, top left, 100% 0%, 50% 50%"
+    },
+    {
+      "id": "reverse-layout",
+      "label": "Reverse layout",
+      "type": "checkbox",
+      "default": false
+    },
+    {
+      "id": "white-text",
+      "label": "Use white text color",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "id": "heading-type",
+      "label": "Heading type",
+      "type": "select",
+      "options": [
+        { "label": "Featured", "value": "featured-heading" },
+        { "label": "Large", "value": "section-heading" },
+        { "label": "Medium", "value": "block-heading" }
+      ],
+      "default": "featured-heading"
+    },
+    {
+      "id": "text-alignment",
+      "label": "Text alignment",
+      "type": "text_alignment",
+      "default": "right"
+    },
+    {
+      "id": "highlight-color",
+      "label": "Highlight color",
+      "type": "color",
+      "default": "#FFDD66"
+    },
+    {
+      "id": "highlight-text",
+      "label": "Highlighted text color",
+      "type": "color",
+      "default": "#000000"
+    },
+    {
+      "id": "title",
+      "label": "Heading",
+      "type": "text",
+      "default": "Overlapping media"
+    },
+    {
+      "id": "description",
+      "label": "Description",
+      "type": "richtext",
+      "default": "<p>Use this section to showcase product or brand imagery with overlapping elements.</p>"
+    },
+    {
+      "id": "link-url",
+      "label": "Link",
+      "type": "url"
+    },
+    {
+      "id": "link-text",
+      "label": "Optional link",
+      "type": "text",
+      "default": "Learn more"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        { "id": "image", "label": "Image", "type": "image_picker" },
+        { "id": "mobile-image", "label": "Mobile image (optional)", "type": "image_picker" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Overlapping media",
+      "settings": {},
+      "blocks": [
+        { "type": "image" }
+      ]
+    }
+  ]
+}
+{% endschema %}

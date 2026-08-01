@@ -1,0 +1,254 @@
+{% doc %}
+  @prompt
+    Create a home page button that appears on every page except the home page. The button should be visible and easily clickable, allowing visitors to return to the home page with one click.
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-home-button-{{ ai_gen_id }} {
+    display: {% if request.page_type == 'index' %}none{% else %}flex{% endif %};
+    position: {{ block.settings.position }};
+    {% if block.settings.position == 'fixed' %}
+      bottom: {{ block.settings.bottom_spacing }}px;
+      {% if block.settings.alignment == 'left' %}
+        left: {{ block.settings.side_spacing }}px;
+      {% else %}
+        right: {{ block.settings.side_spacing }}px;
+      {% endif %}
+    {% endif %}
+    z-index: 100;
+    margin: {{ block.settings.margin }}px;
+  }
+
+  .ai-home-button-link-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: {{ block.settings.padding }}px;
+    background-color: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+    border-radius: {{ block.settings.border_radius }}px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    text-decoration: none;
+    font-size: {{ block.settings.font_size }}px;
+    transition: background-color 0.3s, transform 0.2s;
+  }
+
+  .ai-home-button-link-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.hover_background_color }};
+    color: {{ block.settings.hover_text_color }};
+  }
+
+  .ai-home-button-link-{{ ai_gen_id }}:focus {
+    outline:2px solid {{ block.settings.text_color }};
+    outline-offset: 2px;
+  }
+
+  .ai-home-button-icon-{{ ai_gen_id }} {
+    margin-right: {{ block.settings.show_text | default: true }}px;
+    width: {{ block.settings.icon_size }}px;
+    height: {{ block.settings.icon_size }}px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-home-button-{{ ai_gen_id }} {
+      {% if block.settings.position == 'fixed' %}
+        bottom: {{ block.settings.bottom_spacing | divided_by: 1.5 }}px;
+        {% if block.settings.alignment == 'left' %}
+          left: {{ block.settings.side_spacing | divided_by: 1.5 }}px;
+        {% else %}
+          right: {{ block.settings.side_spacing | divided_by: 1.5 }}px;
+        {% endif %}
+      {% endif %}
+      margin: {{ block.settings.margin | divided_by: 1.5 }}px;
+    }
+
+    .ai-home-button-link-{{ ai_gen_id }} {
+      padding: {{ block.settings.padding | divided_by: 1.2 }}px;
+      font-size: {{ block.settings.font_size | minus: 2 }}px;
+    }
+
+    .ai-home-button-icon-{{ ai_gen_id }} {
+      width: {{ block.settings.icon_size | minus: 2 }}px;
+      height: {{ block.settings.icon_size | minus: 2 }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-home-button-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <a href="{{ routes.root_url }}" class="ai-home-button-link-{{ ai_gen_id }}" aria-label="Return to home page"><svg class="ai-home-button-icon-{{ ai_gen_id }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+      <polyline points="9 22 9 12 15 12 15 22"></polyline>
+    </svg>
+    {% if block.settings.show_text %}
+      <span>{{ block.settings.button_text }}</span>
+    {% endif %}
+  </a>
+</div>
+
+{% schema %}
+{
+  "name": "Home Button",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Button Content"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Home"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_text",
+      "label": "Show text",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 12,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon size",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Button Position"
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Position type",
+      "options": [
+        {
+          "value": "relative",
+          "label": "Inline with content"
+        },
+        {
+          "value": "fixed",
+          "label": "Fixed on screen"
+        }
+      ],
+      "default": "fixed"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "range",
+      "id": "bottom_spacing",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 20,
+      "info": "Distance from bottom of screen (for fixed position)"
+    },
+    {
+      "type": "range",
+      "id": "side_spacing",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Side spacing",
+      "default": 20,
+      "info": "Distance from side of screen (for fixed position)"
+    },
+    {
+      "type": "range",
+      "id": "margin",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Margin",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Button Style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#6f4da0"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "hover_background_color",
+      "label": "Hover background color",
+      "default": "#772d8a"
+    },
+    {
+      "type": "color",
+      "id": "hover_text_color",
+      "label": "Hover text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 16
+    }
+  ],
+  "presets": [
+    {
+      "name": "Home Button"
+    }
+  ]
+}
+{% endschema %}

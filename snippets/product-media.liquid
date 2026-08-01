@@ -1,0 +1,228 @@
+{%- liquid
+  assign products_view_ar_t = 'products.view_ar' | t
+  assign image_modal_t = 'products.image_modal' | t
+
+  unless media_size
+    assign media_size = ''
+  endunless
+
+  unless zoom_enabled
+    assign zoom_enabled = false
+  endunless
+
+  assign aspect_ratio = product_media.aspect_ratio | round: 3
+  if product_media.media_type == 'model'
+    assign aspect_ratio = product_media.preview_image.aspect_ratio | round: 3
+  endif
+-%}
+
+<div
+  class="product-media--root"
+  data-id="{{ product_media.id }}"
+  data-active="{{ media_active }}"
+  data-media-type="{{ product_media.media_type }}"
+  style="--product-media--aspect-ratio:{{ aspect_ratio }};"
+>
+  {%- case product_media.media_type -%}
+    {%- when "image" -%}
+      {%- capture image -%}
+        {%- if zoom_enabled -%}
+          <product-zoom-element
+            class="product-zoom--root"
+            data-id="{{ product_media.id }}"
+            data-magnify="1.7"
+          >
+            {{-
+              product_media |
+              image_url: width: product_media.width |
+              image_tag:
+                class: 'product-zoom--wrapper',
+                widths: '300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1500, 1800, 2100, 2400, 3000',
+                sizes: sizes,
+                loading: loading,
+                fetchpriority: fetchpriority
+            -}}
+            {{-
+              product_media |
+              image_url: width: product_media.width |
+              image_tag:
+                class: 'product-zoom--enlarged',
+                widths: '300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1500, 1800, 2100, 2400, 3000',
+                sizes: sizes,
+                loading: 'lazy',
+                aria-hidden: 'true'
+            -}}
+          </product-zoom-element>
+
+        {%- else -%}
+          {{-
+            product_media |
+            image_url: width: product_media.width |
+            image_tag:
+              widths: '300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1500, 1800, 2100, 2400, 3000',
+              sizes: sizes,
+              loading: loading,
+              fetchpriority: fetchpriority
+          -}}
+
+        {%- endif -%}
+      {%- endcapture -%}
+
+      {%- if modal_enabled -%}
+        <modal-trigger
+          class="product-media--modal"
+          data-id="{{ product_id }}_main-product"
+          data-index="{{ modal_index }}"
+          aria-label="{{ image_modal_t }}"
+          tabindex="0"
+        >
+          {{- image -}}
+        </modal-trigger>
+      {%- else -%}
+        {{- image -}}
+      {%- endif -%}
+
+    {%- when "video" -%}
+      <product-video-element
+        class="product-video--root"
+        tabindex="0"
+        data-loop-enabled="{{ video_looping_enabled }}"
+        data-type="plyr"
+        {% unless media_size == blank %}
+          data-view="{{ media_size }}"
+        {% endunless %}
+      >
+        <div class="product-video--container">
+          {{- product_media | video_tag: image_size: "1024x" | replace: 'preload="metadata"' , 'preload="none"' | replace: '" poster="' , '" data-poster="' | replace: '<img src="' , '<img src="data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDEgMSIgd2lkdGg9IjEiIGhlaWdodD0iMSI+Cgk8dGl0bGU+TmV3IFByb2plY3Q8L3RpdGxlPgoJPHN0eWxlPgoJPC9zdHlsZT4KPC9zdmc+" data-class="LazyLoad" data-src="' | replace: '<video', '<video class="vid_lazy"' -}}
+        </div>
+      </product-video-element>
+
+    {%- when "external_video" -%}
+      <product-video-element
+        class="product-video--root"
+        tabindex="0"
+        data-loop-enabled="{{ video_looping_enabled }}"
+        data-type="youtube"
+        data-video-id="{{ product_media.external_id }}"
+        {% unless media_size == blank %}
+          data-view="{{ media_size }}"
+        {% endunless %}
+      >
+        <div class="product-video--container">
+          <div
+            class="product-video"
+            id="{{- media_size -}}{%- if media_size != blank -%}-{%- endif -%}{{- product_media.id -}}"
+          ></div>
+        </div>
+      </product-video-element>
+
+    {%- when "model" -%}
+      <product-model-element
+        class="product-model--root"
+        tabindex="0"
+        {% if media_size != blank %}
+          data-view="{{ media_size }}"
+        {% endif %}
+      >
+        {{-
+          product_media | model_viewer_tag: reveal: 'interaction',
+          toggleable: true,
+          image_size: "1024x"
+        -}}
+      </product-model-element>
+
+      <a
+        class="product-model--button"
+        role="button"
+        data-item="button"
+        aria-label="{{ products_view_ar_t }}"
+        tabindex="0"
+        {% unless settings.transitions--buttons %}
+          data-transition-button
+        {% endunless %}
+      >
+        <div
+          data-shopify-xr
+          data-shopify-model3d-id="{{ product_media.id }}"
+          data-shopify-title="{{ product.title }}"
+        >
+          {%- render 'icons', icon: '3d-badge' -%}
+          {{- products_view_ar_t -}}
+        </div>
+      </a>
+
+    {%- else -%}
+      {{- product_media | media_tag -}}
+
+  {%- endcase -%}
+</div>
+
+
+<style>
+/* Product zoom core styles */
+product-zoom-element.product-zoom--root {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  touch-action: none; /* allow touch handling in JS */
+  cursor: zoom-in;
+  --zoom-transition: 400ms;
+  --zoom-ease: cubic-bezier(.2,.8,.2,1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* main visible image */
+.product-zoom--wrapper {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform var(--zoom-transition) var(--zoom-ease);
+  transform-origin: center center;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* high-res overlay image (hidden by default) */
+.product-zoom--enlarged {
+  position: absolute;
+  inset: 0; /* top/right/bottom/left 0 */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1);
+  transform-origin: center center;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--zoom-transition) var(--zoom-ease),
+              opacity calc(var(--zoom-transition) / 1.2) var(--zoom-ease);
+  will-change: transform, opacity;
+  user-select: none;
+}
+
+/* When zoom is active show the enlarged image */
+product-zoom-element.product-zoom--root.is-zoomed {
+  cursor: zoom-out;
+}
+product-zoom-element.product-zoom--root.is-zoomed .product-zoom--enlarged {
+  opacity: 1;
+}
+
+/* small parallax effect on the main image when zoomed (adds perceived depth) */
+product-zoom-element.product-zoom--root.is-zoomed .product-zoom--wrapper {
+  transform: scale(1.02);
+}
+
+/* keyboard focus styles for accessibility */
+product-zoom-element.product-zoom--root:focus {
+  outline: 2px solid rgba(165, 67, 153, 0.18);
+  outline-offset: 4px;
+}
+
+/* disable hover behavior on touch-only devices (we handle touch in JS) */
+@media (hover: none) {
+  product-zoom-element.product-zoom--root:hover .product-zoom--enlarged {
+    opacity: 0;
+  }
+}
+
+  </style>

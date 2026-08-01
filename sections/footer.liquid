@@ -1,0 +1,273 @@
+{%- liquid
+  assign bg_color = "#E4CBE1"
+  assign heading_type = "block-heading"
+  assign white_text = false
+  assign region_enabled = false
+  assign locale_enabled = true
+-%}
+
+<style>
+  .footer--root {
+    background-color: {{ bg_color }};
+    padding: 40px 70px;
+  }
+  
+  .footer--wrapper {
+    max-width: 1440px;
+    width: 1439px;
+    height: 359px;
+    opacity: 1;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+  .footer--blocks {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    {% comment %} width: 1300px; {% endcomment %}
+    gap: 120px;
+  }
+
+  .footer--block {
+    flex: 1 1 33.33%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .footer--block--container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .footer--block--heading {
+    font-family: Alexandria;
+    font-weight: 500;
+    font-style: Medium;
+    font-size: 16px;
+    leading-trim: NONE;
+    line-height: 140%;
+    letter-spacing: 0%;
+    text-transform: uppercase;
+
+  }
+
+  .footer--menu {
+    list-style: none;
+
+  }
+
+  .footer--menu li {
+        gap:8px;
+  }
+
+  .footer--menu a {
+    font-family: Alexandria;
+    font-weight: 300;
+    font-size: 14px;
+    text-transform: uppercase;
+    color: #000;
+    text-decoration: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .footer--menu a:hover {
+    opacity: 0.7;
+  }
+
+  .footer--block--body p {
+    font-family: Alexandria;
+    font-weight: 300;
+    font-style: Light;
+    font-size: 16px;
+    leading-trim: NONE;
+    line-height: 24px;
+    letter-spacing: 0%;
+    color: #484848;
+    margin-bottom: 16px;
+  }
+
+  .footer--subscribe--form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .footer--subscribe--form label {
+    font-family: Alexandria;
+    font-weight: 500;
+    font-size: 14px;
+    text-transform: capitalize;
+    color: #000;
+  }
+
+  .footer--subscribe--form input {
+    width: 100%;
+    max-width: 300px;
+    padding: 12px 16px;
+    border: 1px solid black;
+    border-radius: 4px;
+    font-family: Alexandria;
+    font-size: 14px;
+    background: {{ bg_color }};
+  }
+
+  .footer--social-icons {
+    display:flex;
+    flex-direction: row;
+    height:auto;
+  }
+  .social-icons--root svg {
+    height: 32px;
+    width: 32px;
+  }
+  .footer--sub {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer--sub--block[data-type="powered-by"],
+  .footer--sub--block[data-type="localization"]{
+font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 12px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+color: #484848;
+  }
+  .footer--locale-label .country,
+  .disclosure--current-option {
+font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 12px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+text-align: center;
+color: #1A1A1A;
+  }
+
+  /* MOBILE FIX: Make Explore + Need Help on same row */
+  @media (max-width: 768px) {
+    .footer--root{
+      padding: 40px 24px;
+    }
+    .footer--wrapper {
+      width: 100%;
+      height: auto;
+    }
+
+    .footer--blocks {
+      width: 327px;
+      gap: 55px;
+    }
+
+    .footer--block {
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .footer--subscribe--form input {
+      max-width: 100%;
+    }
+
+    .footer--social-icons {
+      margin-top: 10px;
+    }
+
+    .footer--sub {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+    }
+  }
+</style>
+
+<div
+  class="footer--root"
+  data-section-id="{{ section.id }}"
+  data-section-type="footer"
+>
+  <div class="footer--wrapper" data-container="section">
+    <div class="footer--blocks">
+      <!-- Explore Column -->
+      <div class="footer--block">
+        <div class="footer--block--container">
+          <div class="footer--block--heading">Explore</div>
+          <ul class="footer--menu">
+            <li><a href="{{ routes.all_products_collection_url }}">Shop All</a></li>
+            <li><a href="/pages/updated-about-us">About Us</a></li>
+            <li><a href="/blogs/journal">The Purple Side Blog</a></li>
+            <li><a href="/policies/privacy-policy">Privacy Policy</a></li>
+            <li><a href="/policies/terms-of-service">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Need Help Column -->
+      <div class="footer--block">
+        <div class="footer--block--container">
+          <div class="footer--block--heading">Need Help?</div>
+          <ul class="footer--menu">
+            <li><a href="/pages/contact">Support</a></li>
+            <li><a href="/pages/stockist">Stockists</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Stay Connected Column -->
+      <div class="footer--block">
+        <div class="footer--block--container">
+          <div class="footer--block--heading">Stay Connected</div>
+          <div class="footer--block--body">
+            <p>Sign up to receive exclusive offers, skincare tips, and more.</p>
+            <form id="footer_form" class="footer--subscribe--form">
+              <label for="newsletter-name">Name*</label>
+              <input type="text" id="newsletter-name" name="contact[name]" required>
+            </form>
+            <div class="footer--social-icons">
+              {%- render 'social-icons', type: 'follow', align: 'left' -%}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Section -->
+    <div class="footer--sub">
+      <div class="footer--sub--block" data-type="powered-by">
+        All rights reserved.
+      </div>
+
+      <div class="footer--sub--block" data-type="localization">
+        <span class="footer--locale-label">Country/Language: <span class="country"> Australia, </span></span>
+        {%- render 'localization',
+          locale_enabled: locale_enabled,
+          region_enabled: region_enabled,
+          id: 'footer'
+        -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Footer",
+  "class": "section--footer",
+  "tag": "footer",
+  "settings": [],
+  "blocks": [],
+  "enabled_on": {
+    "groups": ["footer"]
+  }
+}
+{% endschema %}

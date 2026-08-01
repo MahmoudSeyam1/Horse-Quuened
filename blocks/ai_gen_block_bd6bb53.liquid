@@ -1,0 +1,169 @@
+{% doc %}
+  @prompt
+    Generate a blocl for an image to be placed in that will sit just under the banner on the products page and the collections page
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-page-banner-{{ ai_gen_id }} {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ai-page-banner-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: {{ block.settings.image_height }}px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ai-page-banner-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: {{ block.settings.image_height }}px;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-page-banner-placeholder-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    max-width: 400px;
+    max-height: 200px;
+    opacity: 0.5;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-page-banner-image-{{ ai_gen_id }},
+    .ai-page-banner-placeholder-{{ ai_gen_id }} {
+      height: {{ block.settings.mobile_image_height }}px;
+    }
+  }
+
+  {% if block.settings.add_border %}
+    .ai-page-banner-{{ ai_gen_id }} {
+      border-top: 1px solid rgba(0, 0, 0, {{ block.settings.border_opacity | divided_by: 100.0 }});
+      border-bottom: 1px solid rgba(0, 0, 0, {{ block.settings.border_opacity | divided_by: 100.0 }});
+    }
+  {% endif %}
+
+  {% if block.settings.add_spacing %}
+    .ai-page-banner-{{ ai_gen_id }} {
+      margin-top: {{ block.settings.top_spacing }}px;
+      margin-bottom: {{ block.settings.bottom_spacing }}px;
+    }
+  {% endif %}
+{% endstyle %}
+
+<div class="ai-page-banner-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  {% if block.settings.banner_image %}
+    <img
+      src="{{ block.settings.banner_image | image_url: width: 2000 }}"
+      alt="{{ block.settings.banner_image.alt | escape }}"
+      loading="lazy"
+      width="{{ block.settings.banner_image.width }}"
+      height="{{ block.settings.banner_image.height }}"
+      class="ai-page-banner-image-{{ ai_gen_id }}"
+    >
+  {% else %}
+    <div class="ai-page-banner-placeholder-{{ ai_gen_id }}">
+      {{ 'hero-apparel-1' | placeholder_svg_tag }}
+    </div>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Page Banner Image",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image",
+      "label": "Banner image"
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "min": 100,
+      "max": 600,
+      "step": 20,
+      "unit": "px",
+      "label": "Desktop height",
+      "default": 300
+    },
+    {
+      "type": "range",
+      "id": "mobile_image_height",
+      "min": 80,
+      "max": 400,
+      "step": 20,
+      "unit": "px",
+      "label": "Mobile height",
+      "default": 200
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "checkbox",
+      "id": "add_spacing",
+      "label": "Add spacing",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "top_spacing",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Top spacing",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "bottom_spacing",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Border"
+    },
+    {
+      "type": "checkbox",
+      "id": "add_border",
+      "label": "Add border",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "border_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Border opacity",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Page Banner Image"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}

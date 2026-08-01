@@ -1,0 +1,83 @@
+<script type="lazyJs">
+    setTimeout(function () {
+        const autoplayVideos = document.querySelectorAll('video[preload="none"]:not(.vid_lazy)');        
+        autoplayVideos.forEach((video) => {
+            video.load();
+            video.setAttribute("autoplay", "true");
+            video.setAttribute("muted", "true");
+            if (video.getAttribute("preload") === "none") {
+                video.removeAttribute("preload");
+            }
+            function ensurePlaying() {
+                if (video.paused || video.readyState < 3) {
+                    video.play().catch(error => console.log("Autoplay blocked:", error));
+                }
+            }
+            video.play().catch(() => {
+                console.log("Autoplay failed, retrying...");
+                setInterval(ensurePlaying, 1000);
+            });
+        });
+        const lazyPoster = document.querySelectorAll('video[data-poster]');
+        lazyPoster.forEach(function(a) {
+            if (a.dataset.poster != null && a.dataset.poster != "") {
+                a.poster = a.dataset.poster;
+                delete a.dataset.poster;
+            }
+        });
+    }, 1000);
+</script>
+
+{% if template contains 'collection' %}
+    <script>    
+        const localStorageName = 'Optimized Version : Maker || Mandasa Tech (15-05):collection_layout';
+        const gridContainer = document.querySelector(".main-collection--grid[data-body-grid]");
+        const numColumns = parseInt(gridContainer.getAttribute("data-columns"));
+        let e = parseInt(localStorage.getItem(localStorageName));
+        if (!e || (e !== 2 && e !== numColumns)) {
+            e = numColumns;
+            localStorage.setItem(localStorageName, e);
+        }
+        gridContainer.setAttribute("data-columns-new", e);
+    </script>
+{% endif %}
+{% if template contains 'product' %}
+<script>
+(() => {
+  const updateTransform = () => {
+    const activeBlock = document.querySelector(
+      'main-product-carousel.carousel--root .carousel--block.active_carousel--block'
+    );
+    if (!activeBlock) return;
+    const dataIndex = parseFloat(activeBlock.getAttribute('data-index')) || 0;
+    const posValue = dataIndex * 14.285714285714285; // % per slide
+    let styleEl = document.getElementById('carousel-slide-style');
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'carousel-slide-style';
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = `
+      html:not(.jsload) main-product-carousel.carousel--root .carousel--container {
+        transform: translateX(-${posValue}%) !important;
+      }
+    `;
+  };  
+  const setDirectHeight = () => {
+    const activeBlock = document.querySelector(
+      'main-product-carousel.carousel--root .carousel--wrapper .carousel--container .carousel--block.active_carousel--block'
+    );
+    if (!activeBlock) return;
+    const height = activeBlock.offsetHeight;
+    const container = document.querySelector(
+      'main-product-carousel.carousel--root .carousel--wrapper .carousel--container'
+    );
+    if (container) {
+      container.style.minHeight = `${height}px`;
+    }
+  };
+  updateTransform();
+  setDirectHeight();  
+})();    
+</script>
+{% endif %}

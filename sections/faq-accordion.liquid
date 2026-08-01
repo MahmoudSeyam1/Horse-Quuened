@@ -1,0 +1,252 @@
+{% comment %}
+  Section: Product FAQ Accordion
+  File name: sections/faq-accordion.liquid
+{% endcomment %}
+
+<section class="faq-accordion-section section-{{ section.id }}">
+  <div class="faq-inner">
+    <header class="faq-header">
+      <h2 class="faq-title">{{ section.settings.title }}</h2>
+      {% if section.settings.subheading != blank %}
+        <p class="faq-subheading">{{ section.settings.subheading }}</p>
+      {% endif %}
+    </header>
+
+    <div class="faq-card">
+      {% if section.blocks.size > 0 %}
+        {% for block in section.blocks %}
+          <article class="faq-item" id="faq-{{ block.id }}">
+            <details {% if block.settings.open_by_default %}open{% endif %} class="faq-details">
+              <summary class="faq-question">
+                <span class="q-text">{{ block.settings.question }}</span>
+                <span class="q-icon" aria-hidden="true">−</span>
+              </summary>
+
+              <div class="faq-answer rte">
+                {{ block.settings.answer }}
+              </div>
+            </details>
+
+            {% if block.settings.show_divider %}
+              <div class="faq-divider" aria-hidden="true"></div>
+            {% endif %}
+          </article>
+        {% endfor %}
+      {% else %}
+        <!-- default content so section displays right away -->
+        <article class="faq-item">
+          <details class="faq-details" open>
+            <summary class="faq-question">
+              <span class="q-text">When will my order ship?</span>
+              <span class="q-icon" aria-hidden="true">−</span>
+            </summary>
+            <div class="faq-answer rte">
+              Same day shipping if placed before 11.30am AEST, fast daily shipping.
+            </div>
+          </details>
+          <div class="faq-divider" aria-hidden="true"></div>
+        </article>
+      {% endif %}
+    </div>
+  </div>
+
+  <style>
+    /* Container & layout */
+    .faq-accordion-section { padding: 42px 20px; background: #fff; }
+    .faq-inner { max-width: 760px; margin: 0 auto; text-align: center; }
+    .faq-header { margin-bottom: 18px; }
+    .faq-title { 
+      font-family: Alexandria;
+font-weight: 500;
+font-style: Medium;
+font-size: 32px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+text-align: center;
+vertical-align: middle;
+text-transform: uppercase;
+ }
+    .faq-subheading {
+       margin: 10px 0 24px; 
+      font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 16px;
+leading-trim: NONE;
+line-height: 100%;
+letter-spacing: 0%;
+text-align: center;
+ }
+
+    /* Card */
+    .faq-card { background: transparent; text-align: left; border-radius: 2px; }
+
+    /* Each item */
+    .faq-item { padding: 14px 0; }
+    .faq-details { background: transparent; border: none; }
+    .faq-question { display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; font-size: 13px; text-transform: uppercase; color: #111; padding: 6px 0; list-style: none; }
+    .faq-question .q-text { 
+      display: inline-block; 
+      font-family: Alexandria;
+      font-weight: 700;
+      font-style: Bold;
+      font-size: 16px;
+      leading-trim: NONE;
+      line-height: 140%;
+      letter-spacing: 0%;
+      text-transform: uppercase;
+ }
+    .faq-question .q-icon { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-weight: 400; color: var(--accent-color, #1A1A1A); transition: transform .22s ease; font-size: 28px; }
+
+    /* Answer */
+    .faq-answer { 
+        margin-top: 12px;
+        font-family: Alexandria;
+        font-weight: 300;
+        font-style: Light;
+        font-size: 16px;
+        leading-trim: NONE;
+        line-height: 140%;
+        letter-spacing: 0%;
+        color: #484848;
+          padding-right: 8px; 
+        }
+
+    /* divider */
+    .faq-divider { height: 1px; margin: 18px 0; border-top: 1px solid #e6e6e6; }
+
+    /* Summary arrow behavior using details[open] */
+    details[open] > summary .q-icon { transform: rotate(0deg); }
+    .faq-question .q-icon { transform: rotate(0deg); }
+
+    /* small visual tweak to match screenshot thin centered layout */
+    .faq-card { padding: 0 20px; background: transparent; }
+    .rte p { margin: 0 0 8px; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .faq-inner { max-width: 820px; }
+      .faq-title { font-size: 34px; }
+      .faq-card { width: 329px;justify-content: space-between;padding:0px; }
+      .faq-question{width: 289px;}
+    }
+
+    /* Accent color variable from settings */
+    .section-{{ section.id }} { --accent-color: {{ section.settings.accent_color | default: '#1A1A1A' }}; }
+  </style>
+
+  <script>
+    (function() {
+      // apply accessible icon toggle and plus/minus switch
+      var section = document.querySelector('.section-{{ section.id }}');
+      if (!section) return;
+      section.querySelectorAll('.faq-details').forEach(function(det) {
+        var icon = det.querySelector('.q-icon');
+        var summary = det.querySelector('summary');
+        function updateIcon() {
+          if (det.open) icon.textContent = '−';
+          else icon.textContent = '+';
+        }
+        // init
+        updateIcon();
+        // toggle
+        summary.addEventListener('click', function() {
+          // small delay because <details> toggles after click
+          setTimeout(updateIcon, 10);
+        });
+      });
+    })();
+  </script>
+
+  {% schema %}
+  {
+    "name": "Product FAQ — Accordion",
+    "settings": [
+      {
+        "type": "text",
+        "id": "title",
+        "label": "Title",
+        "default": "FREQUENTLY ASKED QUESTIONS"
+      },
+      {
+        "type": "textarea",
+        "id": "subheading",
+        "label": "Subheading",
+        "default": "Whether you’ve got questions about your gear, shipping, or anything in between - we’ve got answers. And if we don’t, we’ll get back to you fast."
+      },
+      {
+        "type": "color",
+        "id": "accent_color",
+        "label": "Accent color (used for icons)",
+        "default": "#1A1A1A"
+      }
+    ],
+    "blocks": [
+      {
+        "type": "faq_item",
+        "name": "FAQ item",
+        "settings": [
+          {
+            "type": "text",
+            "id": "question",
+            "label": "Question",
+            "default": "What's your return policy?"
+          },
+          {
+            "type": "richtext",
+            "id": "answer",
+            "label": "Answer",
+            "default": "<p>We offer a 30-day performance guarantee. If you're not satisfied with your purchase, reach out to us and we'll make it right - no questions asked.</p>"
+          },
+          {
+            "type": "checkbox",
+            "id": "show_divider",
+            "label": "Show divider after this item",
+            "default": true
+          },
+          {
+            "type": "checkbox",
+            "id": "open_by_default",
+            "label": "Open by default",
+            "default": false
+          }
+        ]
+      }
+    ],
+    "max_blocks": 12,
+    "presets": [
+      {
+        "name": "Product FAQ (Accordion)",
+        "category": "Product",
+        "blocks": [
+          {
+            "type": "faq_item",
+            "settings": {
+              "question": "When will my order ship?",
+              "answer": "<p>Same day shipping if placed before 11.30am AEST, fast daily shipping.</p>",
+              "show_divider": true
+            }
+          },
+          {
+            "type": "faq_item",
+            "settings": {
+              "question": "How do I track my order?",
+              "answer": "<p>Head to our Track Order page and enter your email and order number. You'll get real-time updates on your shipment status.</p>",
+              "show_divider": true
+            }
+          },
+          {
+            "type": "faq_item",
+            "settings": {
+              "question": "What's your return policy?",
+              "answer": "<p>We offer a 30-day performance guarantee. If you're not satisfied, reach out and we'll make it right — no questions asked.</p>",
+              "show_divider": true
+            }
+          }
+        ]
+      }
+    ]
+  }
+  {% endschema %}
+</section>

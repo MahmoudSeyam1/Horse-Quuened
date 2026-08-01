@@ -1,0 +1,447 @@
+{% doc %}
+  @prompt
+    Create a customizable banner block that can be added to specific pages including home page, product pages, and collection pages. The banner should be flexible with options for text, background color, text color, and the ability to show/hide on different page types.
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% liquid
+  assign show_on_current_page = false
+  
+  if block.settings.show_on_homepage and template == 'index'
+    assign show_on_current_page = true
+  endif
+  
+  if block.settings.show_on_product and template == 'product'
+    assign show_on_current_page = true
+  endif
+  
+  if block.settings.show_on_collection and template == 'collection'
+    assign show_on_current_page = true
+  endif
+  
+  if block.settings.show_on_cart and template == 'cart'
+    assign show_on_current_page = true
+  endif
+  
+  if block.settings.show_on_blog and template contains 'blog'
+    assign show_on_current_page = true
+  endif
+  
+  if block.settings.show_on_article and template == 'article'
+    assign show_on_current_page = true
+  endif
+  
+  if block.settings.show_on_page and template == 'page'
+    assign show_on_current_page = true
+  endif
+%}
+
+{% if show_on_current_page %}
+  {% style %}
+    .page-banner-{{ ai_gen_id }} {
+      background-color: {{ block.settings.background_color }};
+      color: {{ block.settings.text_color }};
+      text-align: {{ block.settings.text_alignment }};
+      padding: {{ block.settings.padding_vertical }}px {{ block.settings.padding_horizontal }}px;
+      {% if block.settings.sticky_banner %}
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      {% endif %}
+    }
+
+    .page-banner__container-{{ ai_gen_id }} {
+      display: flex;
+      justify-content: {{ block.settings.content_alignment }};
+      align-items: center;
+      max-width: {{ block.settings.max_width }}px;
+      margin: 0 auto;
+      gap: 15px;
+    }
+
+    .page-banner__text-{{ ai_gen_id }} {
+      font-size: {{ block.settings.font_size }}px;
+      font-weight: {{ block.settings.font_weight }};
+      margin: 0;
+      {% if block.settings.enable_text_shadow %}
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      {% endif %}
+    }
+
+    .page-banner__button-{{ ai_gen_id }} {
+      display: {% if block.settings.button_text != blank and block.settings.button_link != blank %}inline-block{% else %}none{% endif %};
+      background-color: {{ block.settings.button_background_color }};
+      color: {{ block.settings.button_text_color }};
+      padding: 8px 20px;
+      text-decoration: none;
+      border-radius: {{ block.settings.button_border_radius }}px;
+      font-size: {{ block.settings.button_font_size }}px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 0.2s ease-in-out;
+    }
+
+    .page-banner__button-{{ ai_gen_id }}:hover {
+      background-color: {{ block.settings.button_hover_color }};
+    }
+
+    .page-banner__close-{{ ai_gen_id }} {
+      display: {% if block.settings.allow_dismissal %}flex{% else %}none{% endif %};
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: {{ block.settings.text_color }};
+      cursor: pointer;
+      padding: 5px;
+      margin-left: 10px;
+    }
+
+    @media screen and (max-width: 749px) {
+      .page-banner__container-{{ ai_gen_id }} {
+        flex-direction: {% if block.settings.stack_on_mobile %}column{% else %}row{% endif %};
+        padding: 5px 0;
+      }
+      
+      .page-banner__text-{{ ai_gen_id }} {
+        font-size: {{ block.settings.font_size | times: 0.85 | round }}px;
+      }
+      
+      .page-banner__button-{{ ai_gen_id }} {
+        font-size: {{ block.settings.button_font_size | times: 0.9 | round }}px;
+        padding: 6px 15px;
+      }
+    }
+  {% endstyle %}
+
+  <div class="page-banner-{{ ai_gen_id }}" data-banner-id="{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+    <div class="page-banner__container-{{ ai_gen_id }}">
+      {% if block.settings.banner_text != blank %}
+        <p class="page-banner__text-{{ ai_gen_id }}">{{ block.settings.banner_text }}</p>
+      {% endif %}
+      
+      {% if block.settings.button_text != blank and block.settings.button_link != blank %}
+        <a href="{{ block.settings.button_link }}" class="page-banner__button-{{ ai_gen_id }}">
+          {{ block.settings.button_text }}
+        </a>
+      {% endif %}
+      
+      {% if block.settings.allow_dismissal %}
+        <button class="page-banner__close-{{ ai_gen_id }}" aria-label="Close banner">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if block.settings.allow_dismissal %}
+    <script>
+      (function() {
+        const bannerId = '{{ ai_gen_id }}';
+        const bannerElement = document.querySelector('.page-banner-{{ ai_gen_id }}');
+        const closeButton = document.querySelector('.page-banner__close-{{ ai_gen_id }}');
+        const storageKey = `dismissedBanner_${bannerId}`;
+        
+        // Check if banner was previously dismissed
+        const wasDismissed = localStorage.getItem(storageKey);
+        
+        if (wasDismissed && {{ block.settings.remember_dismissal | json }}) {
+          bannerElement.style.display = 'none';
+        }
+        
+        if (closeButton) {
+          closeButton.addEventListener('click', function() {
+            bannerElement.style.display = 'none';
+            
+            if ({{ block.settings.remember_dismissal | json }}) {
+              localStorage.setItem(storageKey, 'true');
+            }
+          });
+        }
+      })();
+    </script>
+  {% endif %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Page Banner",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Banner Content"
+    },
+    {
+      "type": "text",
+      "id": "banner_text",
+      "label": "Banner text",
+      "default": "Announce something important to your customers"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Learn more"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Display Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_homepage",
+      "label": "Show on homepage",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_product",
+      "label": "Show on product pages",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_collection",
+      "label": "Show on collection pages",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_cart",
+      "label": "Show on cart page",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_blog",
+      "label": "Show on blog pages",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_article",
+      "label": "Show on article pages",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_page",
+      "label": "Show on regular pages",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_banner",
+      "label": "Make banner sticky",
+      "default": false,
+      "info": "Banner will stick to the top of the page as users scroll"
+    },
+    {
+      "type": "checkbox",
+      "id": "allow_dismissal",
+      "label": "Allow customers to dismiss",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "remember_dismissal",
+      "label": "Remember dismissal",
+      "default": true,
+      "info": "Banner will stay hidden on future visits"
+    },
+    {
+      "type": "checkbox",
+      "id": "stack_on_mobile",
+      "label": "Stack content on mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Style Settings"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "Content alignment",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-end",
+          "label": "Right"
+        },
+        {
+          "value": "space-between",
+          "label": "Space between"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 600,
+      "max": 1600,
+      "step": 50,
+      "unit": "px",
+      "label": "Maximum width",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "padding_vertical",
+      "min": 5,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "label": "Horizontal padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_text_shadow",
+      "label": "Enable text shadow",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Button Style"
+    },
+    {
+      "type": "color",
+      "id": "button_background_color",
+      "label": "Button background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_color",
+      "label": "Button hover color",
+      "default": "#f0f0f0"
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Button border radius",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Button font size",
+      "default": 14
+    }
+  ],
+  "presets": [
+    {
+      "name": "Page Banner"
+    }
+  ]
+}
+{% endschema %}

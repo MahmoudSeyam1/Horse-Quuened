@@ -1,0 +1,183 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign change_t = 'products.change' | t
+  assign button_text = 'products.out_of_stock' | t
+  assign button_text = 'products.out_of_stock' | t
+  if current_variant.available
+    assign button_text = 'products.add_to_cart' | t
+  endif
+%}
+
+<product-buy-buttons-element
+  class="product-buy-buttons--root"
+  data-id="{{ id }}"
+  data-cart-type="{{ settings.cart--type }}"
+  data-translations="{{ translations | escape }}"
+  data-container="block"
+>
+  {{- form | payment_terms -}}
+
+  {%- if request.page_type != "password" -%}
+    <button
+      class="product-buy-buttons--primary add-to-cart"
+      data-enabled="true"
+      type="button"
+      aria-busy="false"
+      data-text="{{ button_text }}"
+      data-add-to-cart="true"
+      data-variant-id="{{ current_variant.id }}"
+      data-quantity="1"
+      {% comment %} {% if smart_payment_enabled and product.selling_plan_groups == empty %}
+        data-item="secondary-button"
+      {% else %}
+        data-item="button"
+      {% endif %} {% endcomment %}
+      {% unless settings.transitions--buttons %}
+        data-transition-button
+      {% endunless %}
+      {%- unless current_variant.available -%}
+        disabled
+      {%- endunless -%}
+    >
+      <span class="product-buy-buttons--cta-text">
+        {{- button_text -}}
+      </span>
+      <span class="product-buy-buttons--spinner">
+        {%- render 'icons', icon: 'spinner' -%}
+      </span>
+    </button>
+
+    {%- if smart_payment_enabled and product.available and product.selling_plan_groups == empty -%}
+      <div
+        class="product-buy-buttons--smart"
+        {%- if current_variant.available -%}
+          aria-hidden="false"
+        {%- else -%}
+          aria-hidden="true"
+        {%- endif -%}
+        {% unless settings.transitions--buttons %}
+          data-transition-button
+        {% endunless %}
+      >
+        {{- form | payment_button -}}
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- if sticky_cart_enabled -%}
+    <div
+      class="product-buy-buttons--drawer"
+      data-mq="small"
+      aria-hidden="true"
+      tabindex="-1"
+    >
+      <div class="product-buy-buttons--drawer-info-container">
+        <div class="product-buy-buttons--drawer-info">
+          <div data-item="paragraph">
+            <strong>{{- product.title -}}</strong>
+          </div>
+
+          {%- unless product.has_only_default_variant -%}
+            <div class="product-buy-buttons--drawer-variant" data-item="nav-text">
+              {{- current_variant.title -}}
+            </div>
+          {%- endunless -%}
+        </div>
+
+        {%- unless product.has_only_default_variant -%}
+          <button class="product-buy-buttons--drawer-change" type="button" data-item="block-link">
+            <span>{{- change_t -}}</span>
+          </button>
+        {%- endunless -%}
+      </div>
+
+      <button
+        class="product-buy-buttons--secondary add-to-cart"
+        data-enabled="true"
+        aria-busy="false"
+        data-text="{{ button_text }}"
+        data-item="button"
+        data-add-to-cart="true"
+        data-variant-id="{{ current_variant.id }}"
+        data-quantity="1"
+        {% unless settings.transitions--buttons %}
+          data-transition-button
+        {% endunless %}
+        {%- unless current_variant.available -%}
+          disabled
+        {%- endunless -%}
+      >
+        <span class="product-buy-buttons--cta-text">
+          {{- button_text -}}
+        </span>
+        <span class="product-buy-buttons--spinner">
+          {%- render 'icons', icon: 'spinner' -%}
+        </span>
+      </button>
+    </div>
+  {%- endif %}
+
+  <input
+    type="hidden"
+    class="product-buy-buttons--input"
+    name="id"
+    data-id="{{ current_variant.id }}"
+    data-sku="{{ current_variant.sku }}"
+    data-management="{{ current_variant.inventory_management }}"
+    data-policy="{{ current_variant.inventory_policy }}"
+    data-quantity="{{ current_variant.inventory_quantity | default: 0 }}"
+    value="{{ current_variant.id }}"
+  >
+
+  <script type="application/json">
+    {
+      "add_to_cart": "{{ "products.add_to_cart" | t }}",
+      "out_of_stock": "{{ "products.out_of_stock" | t }}",
+      "unavailable": "{{ "products.unavailable" | t }}"
+    }
+  </script>
+</product-buy-buttons-element>
+
+<style>
+product-buy-buttons-element .product-buy-buttons--primary,
+.product-buy-buttons--primary {
+  display: inline-block !important;
+  align-items: center !important;
+  justify-content: center !important;        
+  max-width: 100% !important;
+  height: 48px !important;        
+  padding: 12px 20px !important;
+  margin: 0 auto !important;
+  background-color: #A54399 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 4px !important;  
+  cursor: pointer !important;
+  text-align: center !important;
+  -webkit-appearance: none !important;
+  box-sizing: border-box !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+/* CTA text */
+.product-buy-buttons--primary .product-buy-buttons--cta-text {
+  display: inline-block !important;
+  width: 100% !important;
+  text-transform: capitalize !important;
+  color: #fff !important;
+  font-family: Alexandria !important;
+  font-weight: 300 !important;
+  font-style: normal !important;
+  font-size: 16px !important;
+  line-height: 24px !important;
+  letter-spacing: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.product-buy-buttons--spinner {
+  position: absolute;
+  top: 0;
+  right: 45%;
+}
+</style>

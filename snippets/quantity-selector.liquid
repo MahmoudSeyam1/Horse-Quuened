@@ -1,0 +1,100 @@
+{% comment %}
+  Inputs:
+    - "id" for a11y
+    - "type" lets you set use case between "cart" or "product"
+    - "value" for default quantity
+{% endcomment %}
+
+{%- liquid
+  assign minus_t = 'cart.minus' | t
+  assign plus_t = 'cart.plus' | t
+  assign quantity_t = 'cart.quantity' | t
+  assign remove_t = 'cart.remove' | t
+
+  if value == blank
+    assign value = 1
+  endif
+
+  assign label_type = 'hidden-text'
+  if type == 'product'
+    assign label_type = 'nav-text'
+  endif
+-%}
+
+{% comment %} {%- if type == 'cart' -%}
+  <button 
+    class="quantity-selector--remove" 
+    data-item="block-link" 
+    type="button"
+    aria-label="{{ remove_t }}"
+  >
+    <svg width="24" height="24" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 4L8 8M8 8L12 12M8 8L12 4M8 8L4 12" stroke="#A54399" stroke-linecap="round"/>
+    </svg>
+  </button>
+{%- endif -%} {% endcomment %}
+<quantity-selector class="quantity-selector--root" data-id="{{ id }}" data-type="{{ type }}">
+  <label for="{{ id }}" data-item="{{ label_type }}">
+    {{- quantity_t -}}
+  </label>
+
+  <div class="quantity-selector--container">
+    <button
+      type="button"
+      class="quantity-selector--minus"
+      tabindex="0"
+      aria-role="button"
+      aria-label="{{ minus_t }}"
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g opacity="0.5">
+          <path d="M4 8H8H12" stroke="#A54399" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </button>
+    <input
+      class="quantity-selector--input"
+      id="{{ id }}"
+      type="text"
+      name="quantity"
+      value="{{ value }}"
+      min="1"
+      pattern="[0-9]*"
+      tabindex='-1'
+      data-loading="false"
+    />
+    <button
+      type="button"
+      class="quantity-selector--plus"
+      tabindex="0"
+      aria-role="button"
+      aria-label="{{ plus_t }}"
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3.33398 8.00001H8.00065M8.00065 8.00001H12.6673M8.00065 8.00001V3.33334M8.00065 8.00001V12.6667" stroke="#A54399" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+  
+</quantity-selector>
+
+<style>
+.quantity-selector--container {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.quantity-selector--container button{
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.quantity-selector--input{
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  width: 35px; /* optional: adjust input width */
+  text-align: center;
+}
+}
+</style>

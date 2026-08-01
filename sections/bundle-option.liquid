@@ -1,0 +1,450 @@
+{%- liquid
+  assign bg_color = section.settings.background-color
+  assign border = section.settings.border
+  assign container_width = section.settings.container-width
+  assign max_products = 5
+  assign mobile_spacing_above = section.settings.mobile-spacing-above
+  assign mobile_spacing_below = section.settings.mobile-spacing-below
+  assign title = section.settings.title
+  assign spacing_above = section.settings.spacing-above
+  assign spacing_below = section.settings.spacing-below
+  assign white_text = section.settings.white-text
+  assign button_text = section.settings.button_text | default: "Shop Now"
+
+  assign loading = 'lazy'
+  if section.index == 1
+    assign loading = 'eager'
+  endif
+-%}
+
+<product-recommendations-element
+  class="related-products--root"
+  data-section-id="{{ section.id }}"
+  data-background-color="{{ bg_color }}"
+  data-border="{{ border }}"
+  data-container-width="{{ container_width }}"
+  data-intent="related"
+  data-max-products="{{ max_products }}"
+  data-mobile-spacing-above="{{ mobile_spacing_above }}"
+  data-mobile-spacing-below="{{ mobile_spacing_below }}"
+  {% if white_text %}
+    data-text-color="white"
+  {% endif %}
+  data-product-id="{{ product.id }}"
+  data-spacing-above="{{ spacing_above }}"
+  data-spacing-below="{{ spacing_below }}"
+  aria-hidden="false"
+>
+  <div class="related-main-container">
+    <!-- Left Header -->
+    <div class="related-header">
+      {%- if title != blank -%}
+        <h2 class="related-title">{{ title }}</h2>
+        <p class="related-subtitle">
+          Made in Australia with natural ingredients for tough conditions - no imports, no relabeling.
+        </p>
+      {%- endif -%}
+    </div>
+
+    <!-- Product container -->
+    <div class="related-products--wrapper">
+      <div class="related-products--grid" id="related-grid-{{ section.id }}" data-products-container>
+        {%- for product in recommendations.products limit: max_products -%}
+          <div class="product-card--root product-card">
+            <a href="{{ product.url }}" class="product-card--image-wrapper">
+              {{ product.featured_media | image_url: width: 800 | image_tag: class: 'product-card--image' }}
+            </a>
+
+            <div class="product-card--details">
+              <a href="{{ product.url }}" class="product-card--title-link">
+                <h3 class="product-card--title">{{ product.title }}</h3>
+              </a>
+
+              <p class="product-card--type">{{ product.type }}</p>
+
+              {%- if product.variants.first.title != blank -%}
+                <p class="product-card--size">{{ product.variants.first.title }}</p>
+              {%- endif -%}
+
+              <p class="product-card--price">{{ product.price | money }}</p>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+
+      <!-- Navigation buttons (namespaced by section.id) -->
+      <button class="ai-product-row__nav-button ai-product-row__nav-button--prev" id="prev-{{ section.id }}" aria-label="Previous">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M15 18L9 12L15 6" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+
+      </button>
+      <button class="ai-product-row__nav-button ai-product-row__nav-button--next" id="next-{{ section.id }}" aria-label="Next">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M9 18L15 12L9 6" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+
+      </button>
+    </div>
+  </div>
+</product-recommendations-element>
+
+<style>
+  .related-products--root{
+      padding: 0 70px;
+  margin-top: 100px;
+  position: relative;
+  height: auto;
+  }
+.related-main-container {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.related-header {
+  text-align: left;
+  margin-bottom: 30px;
+}
+.related-header h2{
+  font-family: Alexandria;
+  font-weight: 300;
+  font-size: 20px;
+  line-height: 140%;
+  text-transform: capitalize;
+}
+
+.related-title {
+ font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 20px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+text-transform: capitalize;
+  margin-bottom: 8px;
+}
+
+.related-subtitle {
+  color: #B3B3B3;
+  font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 16px;
+leading-trim: NONE;
+line-height: 24px;
+letter-spacing: 0%;
+  max-width: 700px;
+}
+
+/* Product list container */
+.related-products--wrapper {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* scrollable grid */
+.related-products--grid {
+  display: flex;
+  gap: 24px;
+  transition: transform 0.4s ease;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 16px calc(45px + 20px); 
+  box-sizing: border-box;
+  scroll-snap-type: x mandatory;
+}
+.related-products--grid::-webkit-scrollbar { display: none; }
+
+/* Product card layout */
+.product-card--root {
+  display: flex;
+  flex-direction: column !important;
+  align-items: center;
+  width: 417px;       
+  height: 610px;
+  gap: 16px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  scroll-snap-align: start;
+}
+
+.product-card--image-wrapper {
+  width: 417px;
+  height: 388px;
+}
+
+.product-card--image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.product-card--details {
+  display: flex;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  width: 385px;
+  height: 168px;
+  text-align: center !important;
+  gap: 4px;
+  box-sizing: border-box;
+}
+
+.product-card--title {
+font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 16px;
+leading-trim: NONE;
+line-height: 24px;
+letter-spacing: 0%;
+text-align: center;
+
+}
+.product-card--title:hover{
+  color: #A54399;
+}
+
+.product-card--type {
+font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 16px;
+leading-trim: NONE;
+line-height: 24px;
+letter-spacing: 0%;
+text-align: center;
+color: #B3B3B3;
+}
+.product-card--size{
+  font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 14px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+text-align: center;
+text-transform: uppercase;
+
+}
+
+.product-card--price {
+font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 20px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+text-align: center;
+text-transform: capitalize;
+  color: #A54399;
+}
+
+/* Navigation buttons - visible and inside bounds */
+.ai-product-row__nav-button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #E4CBE1;
+  border: none;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* position buttons inside wrapper */
+.ai-product-row__nav-button--prev { left: 12px; }
+.ai-product-row__nav-button--next { right: 12px; }
+
+.ai-product-row__nav-button:hover {
+  background: #A54399;
+  color: white;
+  transform: translateY(-50%) scale(1.07);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .related-products--root {
+    padding: 0 20px;
+  }
+  
+  .related-products--root .product-card {
+    flex: 0 0 100%;
+  }
+  .product-card--details{
+    width: 288px;
+height: 216px;
+padding-right: 8px;
+padding-left: 8px;
+  }
+  /* Hide navigation buttons in mobile */
+  .ai-product-row__nav-button {
+    display: none !important;
+  }
+  .product-card--root {
+    width: 288px;
+height: 533px;
+padding-bottom: 16px;
+gap: 16px;
+  }
+  /* Adjust padding to remove space for hidden buttons */
+  .related-products--grid {
+    padding: 16px 10px;
+  }
+}
+</style>
+
+<script>
+(function() {
+  // Namespaced IDs using section.id to avoid conflicts when multiple sections exist
+  var gridId = 'related-grid-{{ section.id }}';
+  var prevId = 'prev-{{ section.id }}';
+  var nextId = 'next-{{ section.id }}';
+
+  var productGrid = document.getElementById(gridId);
+  var prevBtn = document.getElementById(prevId);
+  var nextBtn = document.getElementById(nextId);
+
+  if (!productGrid || !prevBtn || !nextBtn) return;
+
+  // Helper to read metrics
+  function getMetrics() {
+    var computed = window.getComputedStyle(productGrid);
+    var gap = parseInt(computed.gap || 24, 10) || 24;
+    var card = productGrid.querySelector('.product-card');
+    var cardWidth = card ? card.offsetWidth : 417;
+    var visibleCount = window.innerWidth <= 768 ? 1 : 3;
+    return { gap: gap, cardWidth: cardWidth, visibleCount: visibleCount };
+  }
+
+  // Show/hide buttons based on scroll
+  function updateButtons() {
+    var max = productGrid.scrollWidth - productGrid.clientWidth;
+    prevBtn.style.display = productGrid.scrollLeft <= 5 ? 'none' : 'flex';
+    nextBtn.style.display = productGrid.scrollLeft >= (max - 5) ? 'none' : 'flex';
+  }
+
+  // Scroll by page (visibleCount cards)
+  function scrollPage(direction) {
+    var m = getMetrics();
+    var step = (m.cardWidth + m.gap) * m.visibleCount;
+    var target = productGrid.scrollLeft + (direction === 'next' ? step : -step);
+    var max = productGrid.scrollWidth - productGrid.clientWidth;
+    if (target < 0) target = 0;
+    if (target > max) target = max;
+    productGrid.scrollTo({ left: target, behavior: 'smooth' });
+    setTimeout(updateButtons, 400);
+  }
+
+  nextBtn.addEventListener('click', function(){ scrollPage('next'); });
+  prevBtn.addEventListener('click', function(){ scrollPage('prev'); });
+  productGrid.addEventListener('scroll', updateButtons);
+  window.addEventListener('resize', function(){ setTimeout(updateButtons, 120); });
+
+  // Ensure first card fully visible on load and when items change (in case of async rendering)
+  function ensureStartVisible() {
+    productGrid.scrollLeft = 0;
+    updateButtons();
+  }
+
+  // Observe children added (defensive, in case products render async)
+  var mo = new MutationObserver(function(muts) {
+    for (var i=0;i<muts.length;i++){
+      if (muts[i].addedNodes && muts[i].addedNodes.length) {
+        setTimeout(ensureStartVisible, 50);
+        break;
+      }
+    }
+  });
+  mo.observe(productGrid, { childList: true });
+
+  // initial
+  setTimeout(ensureStartVisible, 60);
+
+  // cleanup (optional)
+  window.addEventListener('unload', function(){ mo.disconnect(); });
+})();
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const productGrid = document.querySelector('.related-products--wrapper');
+  const prevButton = document.getElementById('prev-button');
+  const nextButton = document.getElementById('next-button');
+
+  if (productGrid && prevButton && nextButton) {
+    function getMaxScroll() {
+      return productGrid.scrollWidth - productGrid.clientWidth;
+    }
+
+    function updateButtons() {
+      prevButton.style.display = productGrid.scrollLeft <= 0 ? 'none' : 'flex';
+      nextButton.style.display = productGrid.scrollLeft >= getMaxScroll() - 10 ? 'none' : 'flex';
+    }
+
+    function scrollToPage(direction) {
+      const scrollAmount = productGrid.clientWidth;
+      const newScroll = productGrid.scrollLeft + (direction === 'next' ? scrollAmount : -scrollAmount);
+      productGrid.scrollTo({ left: newScroll, behavior: 'smooth' });
+      setTimeout(updateButtons, 500);
+    }
+
+    nextButton.addEventListener('click', () => scrollToPage('next'));
+    prevButton.addEventListener('click', () => scrollToPage('prev'));
+    productGrid.addEventListener('scroll', updateButtons);
+    window.addEventListener('resize', updateButtons);
+    updateButtons();
+  }
+});
+</script>
+
+{% schema %}
+{
+  "name": "Related products",
+  "class": "section--related-products",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "You may also like"
+    },
+    {
+      "type": "select",
+      "id": "background-color",
+      "label": "Background color",
+      "options": [
+        { "label": "None", "value": "none" },
+        { "label": "Light", "value": "light" },
+        { "label": "Dark", "value": "dark" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "checkbox",
+      "id": "white-text",
+      "label": "Use white text color",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

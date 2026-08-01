@@ -1,0 +1,927 @@
+{%- liquid
+  assign add_to_cart_t = 'products.add_to_cart' | t
+
+  assign current_variant = product.selected_or_first_available_variant
+  assign quantity_added = false
+  assign render_size_chart_modal = false
+  assign product_id = section.id | append: '_' | append: product.id
+
+  if onboarding
+    assign title = 'sections.onboarding.product_title' | t
+    assign vendor = 'sections.onboarding.vendor' | t
+  else
+    assign title = product.title
+    assign vendor = product.vendor
+  endif
+-%}
+
+{%- for block in section.blocks -%}
+  {%- liquid
+    assign fit_together = false
+    if block.type == 'collapsible-row'
+      assign fit_together = true
+    elsif block.type == 'complementary-products' and block.settings.collapsible-row-enabled
+      assign fit_together = true
+    elsif block.type == 'description' and block.settings.collapsible-row-enabled
+      assign fit_together = true
+    endif
+  -%}
+
+  <div
+    class="product--block"
+    data-block-type="{{ block.type }}"
+    data-fit-together="{{ fit_together }}"
+    {{- block.shopify_attributes -}}
+  >
+    {%- case block.type -%}
+      {%- when 'overline' -%}
+        <div class="product--block--overline" data-item="overline">
+          {%- liquid
+            if onboarding
+              echo 'sections.onboarding.overline' | t
+            else
+              echo block.settings.overline
+            endif
+          -%}
+        </div>
+
+      {%- when 'heading' -%}
+        <div
+          {% unless settings.transitions--text %}
+            data-transition-item="viewport"
+            data-transition-type="slide-in"
+          {% endunless %}
+        >
+          <h2 class="product--block--heading" data-item="section-heading">
+            {%- unless main_product or onboarding -%}
+              <a href="{{ product.url }}">
+            {%- endunless -%}
+
+            {{- title -}}
+
+            {%- unless main_product or onboarding -%}
+              </a>
+            {%- endunless -%}
+          </h2>
+        </div>
+
+      {%- when 'label' -%}
+        {%- liquid
+          assign off_t = 'products.off' | t
+          assign sale_t = 'products.sale' | t
+          assign out_of_stock_t = 'products.out_of_stock' | t
+
+          assign sold_out_enabled = block.settings.sold-out-enabled
+          assign sale_enabled = block.settings.sale-enabled
+          assign sale_type = block.settings.sale-type
+          assign label_color = block.settings.color
+          assign label_shape = block.settings.shape
+        -%}
+
+        <div
+          class="product--label"
+          data-background-color="{{ label_color }}"
+          data-label-shape="{{ label_shape }}"
+        >
+          {%- liquid
+            if product.available == false and sold_out_enabled
+              echo out_of_stock_t
+
+            elsif sale_enabled and product.compare_at_price > product.price
+              if sale_type == 'text'
+                assign sale_text = sale_t
+              elsif sale_type == 'percent'
+                assign price_diff = product.compare_at_price | minus: product.price
+                assign percent_diff = price_diff | times: 100 | divided_by: product.compare_at_price
+                assign sale_text = percent_diff | append: '% ' | append: off_t
+              endif
+
+              echo sale_text
+            endif
+          -%}
+        </div>
+
+      {%- when 'vendor' -%}
+        <div class="product--block--vendor" data-item="sub-nav-text">
+          <a href="{{ product.vendor | url_for_vendor }}">
+            {{- vendor -}}
+          </a>
+        </div>
+
+      {%- when 'price' -%}
+        {%- if onboarding -%}
+          {%- liquid
+            assign price_t = 'sections.onboarding.price' | t
+            assign currencies_using_comma_decimals = 'ANG,ARS,BRL,BYN,BYR,CLF,CLP,COP,CRC,CZK,DKK,EUR,HRK,HUF,IDR,ISK,MZN,NOK,PLN,RON,RUB,SEK,UYU,VES,VND' | split: ','
+
+            if currencies_using_comma_decimals contains cart.currency.iso_code
+              assign price_t = price_t | replace: '.', ','
+            endif
+          -%}
+
+          <div class="product--block--price-wrapper">
+            <span
+              class="product--block--price"
+              data-item="nav-text"
+              {% if white_text %}
+                data-text-color="white"
+              {% else %}
+                data-text-color="gray"
+              {% endif %}
+            >
+              {{- cart.currency.symbol -}}{{- price_t -}}
+            </span>
+          </div>
+          {%- else -%}
+            <div class="price-rating-container">
+              <div class="price">
+            {%- render 'product-price', product: product, id: product_id -%}
+              </div>
+            <div class="rating-container">
+              <span class="rating">
+                {%- render 'product-rating', product: product -%}
+              </span>
+            </div>
+            </div>
+          {%- endif -%}
+              {% comment %} {%- when 'rating' -%} {% endcomment %}
+
+              <div class="horse-owner-text">
+                <h2>“Instantly cool, vibrant, and my horse loves it!” </h2>
+                <p>James L., Horse Owner</p>
+              </div>
+
+            
+
+      {%- when 'low-stock' -%}
+        {%- unless onboarding -%}
+          {%-
+            render 'product-low-stock',
+            current_variant: current_variant,
+            id: product_id,
+            product: product,
+            block_settings: block.settings
+          -%}
+        {%- endunless -%}
+
+{%- when 'options' -%}
+  {%- unless onboarding -%}
+    <div class="product-options" data-product-options>
+      {%- for option in product.options_with_values -%}
+        <div class="product-option" data-option-index="{{ forloop.index0 }}">
+          {%- comment -%} For ALL options, use "SIZE" as the label and square styling {%- endcomment -%}
+          <div class="option-header">
+            <span class="option-name">SIZE</span>
+          </div>
+          
+          <div class="size-options option-values">
+            {%- for value in option.values -%}
+              <input type="radio" 
+                     id="Option-{{ section.id }}-{{ forloop.parentloop.index0 }}-{{ forloop.index0 }}" 
+                     name="options[{{ option.name | escape }}]" 
+                     value="{{ value | escape }}" 
+                     {% if option.selected_value == value %}checked{% endif %}
+                     class="visually-hidden"
+                     data-option-input>
+              <label for="Option-{{ section.id }}-{{ forloop.parentloop.index0 }}-{{ forloop.index0 }}" 
+                     class="size-option option-value" 
+                     data-value="{{ value | escape }}">
+                {{ value | upcase }}
+              </label>
+            {%- endfor -%}
+
+          </div>
+        </div>
+      {%- endfor -%}
+      <div class="product-out-of-stock-count">  Only {{ current_variant.inventory_quantity }} left in stock! </div>
+       
+    </div>
+
+    {%- liquid
+      if block.settings.size-chart-enabled
+        assign size_chart_option = block.settings.size-chart-option | strip | downcase
+
+        for option in product.options_with_values
+          assign option_name = option.name | strip | downcase
+          if option_name == size_chart_option
+            if block.settings.size-chart-content == blank
+              capture size_chart_path
+                assign size_chart_path_t = 'products.size_chart_path' | t
+                echo '<code>' | append: size_chart_path_t | append: '</code>'
+              endcapture
+
+              assign page_content = 'products.empty_page_content_html' | t: size_chart_path: size_chart_path
+            else
+              assign page_content = pages[block.settings.size-chart-content].content
+            endif
+
+            assign render_size_chart_modal = true
+            break
+          endif
+          
+        endfor
+      endif
+    -%}
+  {%- endunless -%}
+
+      {%- when 'buy-buttons' -%}
+        {%- if onboarding -%}
+          <div
+            class="product--block--add-to-cart"
+            data-item="button"
+            data-text="{{ add_to_cart_t }}"
+            {% unless settings.transitions--buttons %}
+              data-transition-button
+            {% endunless %}
+          >
+            <span>{{ add_to_cart_t }}</span>
+          </div>
+
+        {%- else -%}
+          {%-
+            render 'product-buy-buttons',
+            id: product_id,
+            product: product,
+            form: form,
+            sticky_cart_enabled: block.settings.sticky-add-enabled,
+            smart_payment_enabled: block.settings.smart-payment-enabled
+          -%}
+
+        {%- endif -%}
+
+            <div class="product--pickup">
+      <div class="bold-text"><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <g clip-path="url(#clip0_8019_3281)">
+                                    <path d="M15.6282 2.6158C15.1332 2.1201 14.3293 2.12041 13.8336 2.6158L5.75659 10.6931L2.1667 7.10328C1.671 6.60757 0.867479 6.60757 0.371777 7.10328C-0.123926 7.59898 -0.123926 8.4025 0.371777 8.8982L4.85894 13.3854C5.10664 13.6331 5.43143 13.7572 5.75625 13.7572C6.08107 13.7572 6.40617 13.6334 6.65387 13.3854L15.6282 4.4107C16.1239 3.91534 16.1239 3.11147 15.6282 2.6158Z" fill="#1A1A1A"/>
+                                    </g>
+                                    <defs>
+                                    <clipPath id="clip0_8019_3281">
+                                    <rect width="16" height="16" fill="white"/>
+                                    </clipPath>
+                                    </defs>
+                                  </svg>
+</span><p> Pickup available at 578 Coorong Avenue, Red Cliffs, VIC</p></div>
+      <p class="gray-text">Usually ready in 24 hours</p>
+      <p><span class="sign"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_8058_1919)">
+<path d="M15.6282 2.6158C15.1332 2.1201 14.3293 2.12041 13.8336 2.6158L5.75659 10.6931L2.1667 7.10328C1.671 6.60757 0.867479 6.60757 0.371777 7.10328C-0.123926 7.59898 -0.123926 8.4025 0.371777 8.8982L4.85894 13.3854C5.10664 13.6331 5.43143 13.7572 5.75625 13.7572C6.08107 13.7572 6.40617 13.6334 6.65387 13.3854L15.6282 4.4107C16.1239 3.91534 16.1239 3.11147 15.6282 2.6158Z" fill="#58BC44"/>
+</g>
+<defs>
+<clipPath id="clip0_8058_1919">
+<rect width="16" height="16" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+</span> same day shipping for orders before 11:30am AEST</p>
+      <p><span class="sign"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_8058_1919)">
+<path d="M15.6282 2.6158C15.1332 2.1201 14.3293 2.12041 13.8336 2.6158L5.75659 10.6931L2.1667 7.10328C1.671 6.60757 0.867479 6.60757 0.371777 7.10328C-0.123926 7.59898 -0.123926 8.4025 0.371777 8.8982L4.85894 13.3854C5.10664 13.6331 5.43143 13.7572 5.75625 13.7572C6.08107 13.7572 6.40617 13.6334 6.65387 13.3854L15.6282 4.4107C16.1239 3.91534 16.1239 3.11147 15.6282 2.6158Z" fill="#58BC44"/>
+</g>
+<defs>
+<clipPath id="clip0_8058_1919">
+<rect width="16" height="16" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+</span> 30 day money back guarantee</p>
+      <p><span class="sign"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_8058_1919)">
+<path d="M15.6282 2.6158C15.1332 2.1201 14.3293 2.12041 13.8336 2.6158L5.75659 10.6931L2.1667 7.10328C1.671 6.60757 0.867479 6.60757 0.371777 7.10328C-0.123926 7.59898 -0.123926 8.4025 0.371777 8.8982L4.85894 13.3854C5.10664 13.6331 5.43143 13.7572 5.75625 13.7572C6.08107 13.7572 6.40617 13.6334 6.65387 13.3854L15.6282 4.4107C16.1239 3.91534 16.1239 3.11147 15.6282 2.6158Z" fill="#58BC44"/>
+</g>
+<defs>
+<clipPath id="clip0_8058_1919">
+<rect width="16" height="16" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+</span> Satisfaction guaranteed or your money back</p>
+    </div>
+
+
+    <div class="product--description">
+<div id="description-container">
+  <div class="custom-collapsible-header" id="custom-collapsible-header">
+    <h4>Product Description</h4>
+    <span class="custom-collapsible-icon">−</span>
+  </div>
+  <div class="custom-collapsible-content active">
+    {%- if product.description != blank -%}
+      <p>{{ product.description }}</p>
+    {%- else -%}
+      <p>No description information available.</p>
+    {%- endif -%}
+  </div>
+</div>
+
+      {%- comment -%}
+        Collapsible sections (optional)
+      {%- endcomment -%}
+     <div class="custom-collapsible-sections">
+  {%- comment -%} How to Use Section {%- endcomment -%}
+  <div class="custom-collapsible">
+    <div class="custom-collapsible-header" id="custom-collapsible-header">
+      <h4>How to Use</h4>
+      <span class="custom-collapsible-icon">+</span>
+    </div>
+    <div class="custom-collapsible-content">
+      {%- if product.metafields.custom.care_instruction != blank -%}
+        <div class="custom-collapsible-inner">
+          {{ product.metafields.custom.care_instruction | metafield_tag }}
+        </div>
+      {%- else -%}
+        <div class="custom-collapsible-inner">
+          <p>No care instructions available.</p>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- comment -%} Ingredients & Safety Section {%- endcomment -%}
+  <div class="custom-collapsible">
+    <div class="custom-collapsible-header" id="custom-collapsible-header">
+      <h4>Ingredients & Safety</h4>
+      <span class="custom-collapsible-icon">+</span>
+    </div>
+    <div class="custom-collapsible-content">
+      {%- if product.metafields.custom.safety != blank -%}
+        <div class="custom-collapsible-inner">
+          {{ product.metafields.custom.safety | metafield_tag }}
+        </div>
+      {%- else -%}
+        <div class="custom-collapsible-inner">
+          <p>No safety information available.</p>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+
+    </div>
+
+
+
+    <div class="trust-elements">
+              <p><span> <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8.00039 2C7.79527 2 7.59015 2.14548 7.59403 2.43527V3.77623L6.84719 2.98773C6.68749 2.81445 6.42313 2.8144 6.26542 2.98601C6.1078 3.15771 6.1119 3.42886 6.27258 3.59372C6.71308 4.05828 7.15354 4.52283 7.59404 4.98741V7.25834L5.72891 6.1233C5.56764 5.48854 5.40682 4.85375 5.24556 4.21899C5.19052 3.98984 4.97011 3.85117 4.75031 3.90929C4.53054 3.96753 4.39819 4.20832 4.46062 4.44081L4.73444 5.51727L3.63282 4.84679C3.44026 4.7258 3.19133 4.79158 3.07487 4.99662C2.9585 5.20172 3.02643 5.47058 3.22646 5.58842L4.32728 6.2589L3.30741 6.54685C3.08528 6.60607 2.95328 6.84769 3.01534 7.07754C3.07751 7.30736 3.30205 7.439 3.51774 7.37469C4.11929 7.2047 4.72099 7.03493 5.32255 6.86493L7.18768 8.00081L5.32255 9.13586C4.72099 8.96586 4.11929 8.79609 3.51774 8.6261C3.30205 8.56179 3.07751 8.69344 3.01534 8.92325C2.95328 9.1531 3.08528 9.39472 3.30741 9.45394L4.32808 9.74189L3.22646 10.4124C3.02643 10.5302 2.9585 10.7991 3.07487 11.0042C3.19133 11.2092 3.44026 11.275 3.63282 11.154L4.73444 10.4835L4.46062 11.56C4.39819 11.7925 4.53053 12.0333 4.75031 12.0915C4.97011 12.1496 5.19052 12.0109 5.24556 11.7818C5.40682 11.147 5.56764 10.5123 5.72891 9.87749L7.59404 8.74244V11.0134C7.15354 11.478 6.71308 11.9425 6.27258 12.4071C6.11191 12.5719 6.10781 12.8431 6.26542 13.0148C6.42313 13.1864 6.68749 13.1864 6.84719 13.0131L7.59403 12.2254V13.5655C7.59078 13.8071 7.77697 14.0037 8.00357 13.9999C8.23017 13.9961 8.40982 13.8019 8.40675 13.5655V12.2271L9.15281 13.0131C9.31251 13.1863 9.57686 13.1864 9.73457 13.0148C9.89219 12.8431 9.88809 12.5719 9.72742 12.4071C9.28718 11.9428 8.84698 11.4785 8.40675 11.0142V8.74328L10.2711 9.87833C10.4323 10.5128 10.594 11.1473 10.7552 11.7818C10.8103 12.0109 11.0307 12.1496 11.2505 12.0915C11.4703 12.0333 11.6026 11.7925 11.5402 11.56L11.2671 10.4844L12.3672 11.154C12.8392 11.4509 13.2533 10.6942 12.7735 10.4115L11.6735 9.74189L12.6926 9.45394C12.9147 9.39472 13.0467 9.1531 12.9847 8.92325C12.9225 8.69344 12.698 8.5618 12.4823 8.6261C11.881 8.79602 11.2796 8.96593 10.6782 9.13586L8.81311 8.00081L10.6782 6.86493C11.2796 7.03486 11.881 7.20476 12.4823 7.37469C12.698 7.43899 12.9225 7.30736 12.9847 7.07754C13.0467 6.84769 12.9147 6.60607 12.6926 6.54685L11.6735 6.2589L12.7735 5.58926C13.2533 5.30656 12.8392 4.5499 12.3672 4.84679L11.2664 5.51727L11.5402 4.44081C11.6026 4.20832 11.4703 3.96753 11.2505 3.90929C11.0307 3.85117 10.8103 3.98984 10.7552 4.21899C10.594 4.85376 10.4324 5.48853 10.2711 6.1233L8.40675 7.25834V4.98658C8.84698 4.52227 9.28718 4.058 9.72742 3.59372C9.88809 3.42886 9.89219 3.15771 9.73457 2.98601C9.57686 2.81436 9.31251 2.81442 9.15281 2.98773L8.40675 3.77456V2.43527C8.41082 2.14548 8.20552 2 8.00039 2Z" fill="#1A1A1A"/>
+                  </svg>
+                </span>
+                 Lightweight gel with a fresh, cooling feel
+              </p>
+              <p><span> <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2.73925 4.52727C3.19682 5.50457 3.9693 6.47122 5.05025 6.88787C5.17364 6.93508 5.31374 6.97049 5.4577 7C5.74561 6.60578 6.07594 6.28591 6.46282 6.0239C6.7957 5.79964 7.14404 5.62378 7.50263 5.48567C7.3998 5.41958 7.29185 5.35938 7.17873 5.30509C6.72886 5.08909 6.24174 4.89907 5.76745 4.69488C6.21345 4.80582 6.72501 4.84713 7.15173 4.98995C7.4178 5.07966 7.66329 5.20359 7.89208 5.35113C8.57459 5.13749 9.28795 5.0348 10 4.95691C9.4229 4.07641 8.19156 3.36942 7.26356 3.04956C6.29443 2.71552 5.19677 2.67421 4.11838 2.57154C3.45773 2.50897 2.73924 2.28237 2.21354 2.01798C2.09401 1.95779 1.96676 2.05811 2.00789 2.17968C2.26625 2.9386 2.39736 3.79785 2.73925 4.52727Z" fill="#1A1A1A"/>
+                    <path d="M13.7243 4.02459C12.5072 4.68674 11.1112 4.7679 9.74362 4.92507C9.07591 5.00236 8.4146 5.09768 7.78546 5.28835C7.64908 5.32956 7.51272 5.37595 7.3789 5.42748C6.98135 5.57949 6.59796 5.77916 6.23643 6.04583C5.89678 6.29573 5.61888 6.59204 5.38472 6.91796C5.01162 7.43839 4.75173 8.03742 4.53816 8.65965C4.14833 9.78942 3.9695 10.9901 4.00424 12.1843C4.01839 12.6686 4.02611 13.1723 4.14576 13.6451C4.17278 13.7495 4.19851 13.8821 4.27956 13.9594C4.38506 14.0612 4.57419 13.9568 4.53173 13.8087C4.22553 12.7639 4.41594 11.5427 4.83922 10.5443C5.32554 9.39651 6.26474 8.71374 7.41235 8.29766C7.71727 8.18687 8.02863 8.09025 8.34511 7.99879C8.35155 7.99623 8.35798 7.99623 8.36441 7.99623C8.42745 7.99623 8.45447 8.08896 8.38886 8.11861C8.01575 8.28737 7.64522 8.45741 7.29269 8.64163C5.56612 9.54339 4.81219 11.6432 5.45933 11.6432C5.51209 11.6432 5.57384 11.629 5.6446 11.5994C6.64297 11.1859 7.82919 11.182 8.92663 10.9785C9.3126 10.9076 9.68828 10.811 10.0408 10.6642C11.4406 10.0793 12.4415 8.93536 13.0372 7.55953C13.4811 6.53281 13.6535 5.32058 13.9893 4.25391C14.033 4.11736 13.9365 4.00014 13.8182 4.00014C13.7886 3.99883 13.7564 4.00657 13.7243 4.02459Z" fill="#1A1A1A"/>
+                    </svg>
+                </span> Subtle herbal scent — no overpowering odours
+              </p>
+              <p><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10.3333 3.16602C9.37739 3.16602 8.44292 3.44949 7.64808 3.98058C6.85324 4.51167 6.23374 5.26654 5.86792 6.14971C5.50209 7.03289 5.40638 8.00471 5.59287 8.94229C5.77937 9.87986 6.2397 10.7411 6.91565 11.417C7.59161 12.093 8.45282 12.5533 9.3904 12.7398C10.328 12.9263 11.2998 12.8306 12.183 12.4648C13.0661 12.0989 13.821 11.4794 14.3521 10.6846C14.8832 9.88977 15.1667 8.95529 15.1667 7.99935C15.1649 6.71801 14.6551 5.48966 13.7491 4.58361C12.843 3.67757 11.6147 3.16778 10.3333 3.16602ZM11.8533 9.51935C11.7596 9.61298 11.6325 9.66558 11.5 9.66558C11.3675 9.66558 11.2404 9.61298 11.1467 9.51935L10 8.35268C9.90621 8.259 9.85345 8.13191 9.85334 7.99935V5.99935C9.85334 5.86674 9.90601 5.73956 9.99978 5.6458C10.0936 5.55203 10.2207 5.49935 10.3533 5.49935C10.4859 5.49935 10.6131 5.55203 10.7069 5.6458C10.8007 5.73956 10.8533 5.86674 10.8533 5.99935V7.79268L11.8733 8.81268C11.9644 8.90906 12.0134 9.03764 12.0096 9.17016C12.0059 9.30267 11.9497 9.42828 11.8533 9.51935Z" fill="#1A1A1A"/>
+                    <path d="M4.33301 8.5H1.33301C1.2004 8.5 1.07322 8.44732 0.979454 8.35355C0.885686 8.25978 0.833008 8.13261 0.833008 8C0.833008 7.86739 0.885686 7.74022 0.979454 7.64645C1.07322 7.55268 1.2004 7.5 1.33301 7.5H4.33301C4.46562 7.5 4.59279 7.55268 4.68656 7.64645C4.78033 7.74022 4.83301 7.86739 4.83301 8C4.83301 8.13261 4.78033 8.25978 4.68656 8.35355C4.59279 8.44732 4.46562 8.5 4.33301 8.5Z" fill="#1A1A1A"/>
+                    <path d="M4.99967 5.83203H3.33301C3.2004 5.83203 3.07322 5.77935 2.97945 5.68558C2.88569 5.59182 2.83301 5.46464 2.83301 5.33203C2.83301 5.19942 2.88569 5.07225 2.97945 4.97848C3.07322 4.88471 3.2004 4.83203 3.33301 4.83203H4.99967C5.13228 4.83203 5.25946 4.88471 5.35323 4.97848C5.447 5.07225 5.49967 5.19942 5.49967 5.33203C5.49967 5.46464 5.447 5.59182 5.35323 5.68558C5.25946 5.77935 5.13228 5.83203 4.99967 5.83203Z" fill="#1A1A1A"/>
+                    <path d="M4.99967 11.166H3.33301C3.2004 11.166 3.07322 11.1133 2.97945 11.0196C2.88569 10.9258 2.83301 10.7986 2.83301 10.666C2.83301 10.5334 2.88569 10.4062 2.97945 10.3125C3.07322 10.2187 3.2004 10.166 3.33301 10.166H4.99967C5.13228 10.166 5.25946 10.2187 5.35323 10.3125C5.447 10.4062 5.49967 10.5334 5.49967 10.666C5.49967 10.7986 5.447 10.9258 5.35323 11.0196C5.25946 11.1133 5.13228 11.166 4.99967 11.166Z" fill="#1A1A1A"/>
+                    </svg>
+                </span> Non-greasy, fast-absorbing formula
+              </p>
+              <p><span> <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M14.8531 2.50748C13.193 1.78407 11.3402 1.63007 9.58347 2.06949C9.25038 2.63714 8.78769 3.15503 8.6385 3.79382C8.62906 3.83648 8.60835 3.87583 8.57853 3.90776C8.54872 3.9397 8.51088 3.96304 8.46896 3.97537C8.42705 3.9877 8.38259 3.98856 8.34023 3.97786C8.29787 3.96716 8.25916 3.94529 8.22813 3.91453C8.19955 3.8858 8.17848 3.85049 8.16675 3.8117C8.15502 3.77292 8.15301 3.73184 8.16088 3.69209C8.25851 3.16651 8.59042 2.73772 8.86442 2.28504C8.3263 2.47637 7.80777 2.71888 7.31597 3.00925C7.21424 3.21445 7.06595 3.53175 6.93317 3.83695C6.61379 4.54966 6.46302 5.03402 6.55726 5.76477C6.56178 5.7965 6.55995 5.82882 6.55188 5.85984C6.54382 5.89086 6.52966 5.91997 6.51025 5.94548C6.49084 5.97098 6.46656 5.99238 6.43881 6.00843C6.41106 6.02447 6.3804 6.03485 6.34861 6.03895C5.81909 6.10522 6.09601 4.6984 6.18476 4.40599C6.2417 4.22493 6.38655 3.86971 6.54518 3.5145C5.78386 4.1059 5.20579 4.5749 4.91734 5.04911L4.52251 7.15459C4.41937 6.97041 4.367 6.76213 4.37076 6.55106C4.37139 6.50405 4.35838 6.45786 4.3333 6.41809C4.30822 6.37831 4.27216 6.34666 4.22947 6.32696C4.18678 6.30725 4.13929 6.30035 4.09276 6.30707C4.04622 6.31379 4.00263 6.33385 3.96726 6.36483C3.59167 6.69094 3.27597 7.08017 3.03441 7.51498C2.60895 8.30101 2.42933 9.19668 2.51882 10.086C2.52409 10.4337 2.57519 10.7792 2.67079 11.1136C2.63584 11.1312 2.60578 11.1571 2.58326 11.1891C2.01296 12.0353 1.49328 12.9145 1.02697 13.8221C1.01233 13.8506 1.00344 13.8817 1.00082 13.9136C0.998196 13.9455 1.00188 13.9776 1.01167 14.0081C1.02146 14.0386 1.03716 14.0669 1.05787 14.0913C1.07859 14.1157 1.10391 14.1358 1.13239 14.1505C1.16087 14.1651 1.19196 14.174 1.22387 14.1766C1.25579 14.1793 1.28791 14.1756 1.3184 14.1658C1.34889 14.156 1.37716 14.1403 1.40158 14.1196C1.426 14.0989 1.44611 14.0735 1.46075 14.0451C3.50789 10.0913 6.53866 6.73129 10.2611 4.2887C10.3149 4.25387 10.3802 4.2416 10.4429 4.25454C10.5056 4.26747 10.5608 4.30459 10.5963 4.35784C10.6319 4.4111 10.6451 4.47622 10.633 4.53912C10.621 4.60202 10.5846 4.65764 10.5319 4.69395C7.63558 6.6073 5.15146 9.08086 3.22579 11.969C4.27136 12.3604 5.42367 12.358 6.46757 11.9621C6.51163 11.9444 6.54964 11.9144 6.577 11.8756C6.60435 11.8368 6.61988 11.7909 6.62171 11.7435C6.62353 11.6961 6.61158 11.6491 6.58728 11.6083C6.56299 11.5676 6.5274 11.5347 6.48482 11.5137C6.31251 11.4334 6.15824 11.319 6.03132 11.1775C6.7704 11.3597 7.67599 11.3196 8.32299 10.755C8.96444 10.2412 10.1422 9.27037 10.8319 8.57717C10.8657 8.54139 10.888 8.49627 10.8959 8.44767C10.9038 8.39906 10.8968 8.34922 10.876 8.3046C10.8552 8.25998 10.8214 8.22266 10.7791 8.19746C10.7368 8.17227 10.6879 8.16038 10.6388 8.16333C10.349 8.18345 10.0585 8.13807 9.78868 8.03056C9.6764 7.98458 9.56848 7.9286 9.46622 7.86329C10.0525 7.94139 10.6488 7.88417 11.2095 7.69602C11.8691 7.45782 12.3186 6.94846 12.7373 6.39584C12.4991 6.46264 12.2547 6.50483 12.0079 6.52175C11.5314 6.53904 11.0543 6.51539 10.5819 6.45105C10.518 6.44175 10.4603 6.40755 10.4215 6.3559C10.3827 6.30425 10.3659 6.23936 10.3748 6.17537C10.3837 6.11139 10.4175 6.05352 10.4689 6.01439C10.5203 5.97526 10.5851 5.95804 10.6491 5.9665C11.169 6.04548 11.6966 6.05997 12.22 6.00962C12.5222 5.94992 12.8785 5.85728 13.2374 5.76477C13.7458 5.09397 14.1075 4.75924 14.5789 3.83695C14.7452 3.50452 14.8825 3.15837 14.9893 2.80234C15.0069 2.74505 15.0028 2.68325 14.9777 2.62883C14.9525 2.5744 14.9081 2.53119 14.8531 2.50748Z" fill="#1A1A1A"/>
+                          </svg>
+                </span> Gentle on sensitive skin
+              </p>
+              <p><span> <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g clip-path="url(#clip0_8019_3312)">
+                        <path d="M15.39 5.44945L12.1219 0.774652C12.0019 0.608881 11.7905 0.539789 11.5964 0.602899C11.4028 0.666132 11.2718 0.846918 11.2728 1.05065L11.2806 2.74206C11.2796 2.76867 11.2764 2.8496 11.1734 2.90453C11.0957 2.94579 10.9615 2.96728 10.8883 2.92516L9.53144 1.82104C9.51032 1.80187 9.47785 1.77245 9.54695 1.6416C9.63081 1.48327 9.70722 1.32067 9.79743 1.12841L9.93012 0.847894C9.9947 0.712762 9.99104 0.555292 9.92011 0.423944C9.84956 0.292108 9.72004 0.202021 9.57221 0.181391L9.03657 0.103998C7.73335 -0.087408 7.50032 -0.0950984 6.91438 0.792474C6.77656 1.00207 6.59394 1.28002 6.30964 1.64245C6.27998 1.68054 6.24372 1.69152 6.21907 1.69421C6.18843 1.69701 6.15181 1.69286 6.11287 1.65893C5.4106 1.06481 4.96895 1.07763 4.29048 1.71117L1.0926 4.84838C0.0264428 5.67467 -0.255051 6.62414 0.228835 7.74242L1.29353 10.1942V10.1947C1.49629 10.6876 1.90547 11.0603 2.41597 11.2164C2.92586 11.3716 3.47334 11.2923 3.91646 10.9967L5.8061 9.73913C6.1197 9.53234 6.6081 9.29332 7.15608 9.31115C7.66145 9.32995 8.05427 9.49791 8.35774 9.82482L8.63874 10.1288C9.0467 10.5705 9.4549 11.0127 9.88703 11.4293C10.4318 11.9543 11.1689 12.25 11.9241 12.25C11.9584 12.25 11.9924 12.2495 12.0267 12.2482C12.7609 12.222 13.4206 11.9236 13.8847 11.4077C14.7045 10.4958 15.3428 9.49108 15.72 8.42174C16.1275 7.26586 16.1412 6.64696 15.39 5.44945Z" fill="#1A1A1A"/>
+                        <path d="M13.5689 13.1875H10.8673C10.7262 13.1875 10.5921 13.2511 10.5033 13.361C10.4145 13.4705 10.3792 13.6141 10.4085 13.7524C10.5981 14.656 11.2362 16 12.2181 16C13.1999 16 13.8381 14.656 14.0276 13.7524C14.0569 13.6141 14.0217 13.4705 13.9328 13.361C13.8441 13.2511 13.7099 13.1875 13.5689 13.1875Z" fill="#1A1A1A"/>
+                        </g>
+                        <defs>
+                        <clipPath id="clip0_8019_3312">
+                        <rect width="16" height="16" fill="white"/>
+                        </clipPath>
+                        </defs>
+                        </svg>
+
+                </span> Made in Australia with natural ingredients
+              </p>
+      </div>
+
+    
+
+
+      {%- when 'quantity-selector' -%}
+        {%- liquid
+          assign quantity_added = true
+          render 'quantity-selector', id: product_id, type: 'product'
+        -%}
+
+      {%- when 'unavailable-form' -%}
+        {%- liquid
+          unless onboarding
+            render 'product-unavailable-form', product: product, id: product_id
+          endunless
+        -%}
+
+
+
+      {%- when 'social-sharing' -%}
+        {%-
+          render 'social-icons',
+          align: 'left',
+          mobile_align: 'left',
+          type: 'share',
+          social_settings: block.settings
+        -%}
+
+      {%- when 'pickup' -%}
+        {%- render 'product-pickup', product: product, id: product_id -%}
+
+      {%- when 'sku' -%}
+        {%- render 'product-sku', product: product, id: product_id -%}
+
+      {%- when 'collapsible-row' -%}
+        {%- assign block_id = section.id | append: '--collapsible-row--' | append: forloop.index -%}
+        {%-
+          render 'collapsible-row',
+          description: block.settings.description,
+          heading: block.settings.heading,
+          default_open: block.settings.default-open,
+          page_content: block.settings.page-content,
+          id: block_id
+        -%}
+
+      {% comment %} {%- when 'description' -%}
+        {%- unless product.description == blank -%}
+          <div class="product--block--description" data-item="rte-content">
+            {%- liquid
+              if block.settings.collapsible-row-enabled
+                assign block_id = section.id | append: '-' | append: block.id
+                render 'collapsible-row', heading: block.settings.heading, description: product.description, id: block_id
+              else
+                echo product.description
+              endif
+            -%}
+          </div>
+        {%- endunless -%} {% endcomment %}
+
+      {%- when 'complementary-products' -%}
+        {%-
+          render 'complementary-products',
+          heading: block.settings.title,
+          max_products: block.settings.max-products,
+          collapsible_row: block.settings.collapsible-row-enabled,
+          product_id: product.id
+        -%}
+
+      {%- when 'icon' -%}
+        {%- liquid
+          assign icon = block.settings.icon
+          assign icon_image = block.settings.icon-image
+          assign icon_width = block.settings.icon-width
+          assign text = block.settings.text
+        -%}
+
+        <div class="product-block--icon-container">
+          {%- if icon_image or icon != 'none' -%}
+            <div class="product-block--icon" style="--width:{{ icon_width }}px;">
+              {%- liquid
+                if icon_image
+                  assign icon_image_width = icon_width | times: 2
+                  echo icon_image | image_url: width: icon_image_width, height: icon_image_width | image_tag: alt: icon_image.alt
+                else
+                  render 'icons', icon: icon
+                endif
+              -%}
+            </div>
+
+            {%- unless text == blank -%}
+              <p data-item="paragraph">
+                {{ text }}
+              </p>
+            {%- endunless -%}
+          {%- endif -%}
+        </div>
+
+      {%- when 'liquid' -%}
+        {{- block.settings.custom-liquid -}}
+
+      {%- when '@app' -%}
+        {%- render block -%}
+
+    {%- endcase -%}
+  </div>
+{%- endfor -%}
+
+{%- unless quantity_added -%}
+  <input type="hidden" name="quantity" value="1" min="1" pattern="[0-9]*" tabindex="-1">
+{%- endunless -%}
+
+{%- if render_size_chart_modal -%}
+  <modal-element
+    class="modal--root"
+    data-id="{{ product_id }}_size-chart"
+    data-background-color="dark"
+    data-translucent="true"
+    data-transition-item="viewport"
+    data-transition-type="fade-in"
+    data-transition-trigger="custom"
+    aria-hidden="true"
+  >
+    <div class="modal--view">
+      <div class="product-size-chart--modal" data-item="rte-content">
+        {{- page_content -}}
+      </div>
+    </div>
+  </modal-element>
+{%- endif -%}
+
+
+<style>
+  
+/* responsive collapsible / product-info section */
+.custom-collapsible-sections {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* thin separator container */
+#description-container {
+  border-bottom: 1px solid #e5e5e5;
+  box-sizing: border-box;
+}
+
+.custom-collapsible {
+  border-bottom: 1px solid #e5e5e5;
+  box-sizing: border-box;
+}
+
+/* header layout */
+.custom-collapsible-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 0;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.custom-collapsible-header h4 {
+  margin: 0;
+  font-family: Alexandria;
+  font-weight: 600;
+  /* keep SemiBold style as-is */
+  font-style: SemiBold;
+  font-size: 16px;
+  line-height: 100%;
+  letter-spacing: 0%;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+/* icon (will rotate when header indicates expanded state) */
+.custom-collapsible-icon {
+  font-size: 28px;
+  width: 24px;
+height: 24px;
+  font-weight: 300;
+  color: #1C1C1CA6;
+  transition: transform 0.25s ease;
+  transform-origin: center;
+}
+
+/* rotate when active - works if you add/remove .active on header or use aria-expanded */
+.custom-collapsible-header[aria-expanded="true"] .custom-collapsible-icon,
+.custom-collapsible-header.active .custom-collapsible-icon {
+  transform: rotate(180deg);
+}
+
+/* content hidden/shown (JS controls .active on content) */
+.custom-collapsible-content {
+  display: none;
+  padding: 0 0 15px 0;
+  box-sizing: border-box;
+}
+
+.custom-collapsible-content.active {
+  display: block;
+}
+
+.custom-collapsible-inner {
+  line-height: 1.6;
+  box-sizing: border-box;
+}
+
+.custom-collapsible-inner p {
+  margin: 0 0 10px 0;
+}
+
+.custom-collapsible-inner p:last-child {
+  margin-bottom: 0;
+}
+
+/* textual elements kept as-is but normalized to box-sizing */
+.price-rating-container .price {
+  font-family: Alexandria;
+  font-weight: 300;
+  font-style: Light;
+  font-size: 24px;
+  line-height: 140%;
+  letter-spacing: 0%;
+  vertical-align: middle;
+  text-transform: uppercase;
+  box-sizing: border-box;
+}
+.rating-container .rating {
+  font-family: Alexandria;
+  font-weight: 300;
+  font-style: Light;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0%;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+
+.horse-owner-text {
+    display: flex;
+    margin-top: 10px;
+    max-width: 375px;
+    width: 100%;
+    height: 67px;
+    gap: 10px;
+    opacity: 1;
+    border-radius: 4px;
+    padding: 10px;
+    background-color: #FAFAFA;
+    box-sizing: border-box;
+    flex-direction: column;
+}
+.horse-owner-text h2 {
+  font-family: Montserrat;
+  font-weight: 400;
+  font-style: Italic;
+  font-size: 14px;
+  line-height: 140%;
+  text-transform: capitalize;
+  margin: 0;
+  box-sizing: border-box;
+}
+.horse-owner-text p {
+  font-family: Alexandria;
+  font-weight: 300;
+  font-style: Light;
+  font-size: 12px;
+  line-height: 140%;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* product options */
+.product-options {
+  margin-bottom: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #E8E8E8;
+  box-sizing: border-box;
+}
+
+.option-header {
+  margin-bottom: 12px;
+}
+
+.option-name {
+  font-family: Montserrat;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
+  line-height: 150%;
+  text-transform: uppercase;
+  color: #5E5E5E;
+  box-sizing: border-box;
+}
+
+/* Size options responsive flow */
+.size-options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+}
+
+/* Each size option keeps its look but can shrink on small screens */
+.size-option {
+  border: 1px solid #B3B3B3;
+  border-radius: 4px;
+  padding: 8px 16px;
+  text-align: center;
+  cursor: pointer;
+  min-width: 79px;
+  min-height: 36px;
+  font-weight: 500;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.2s ease;
+  display: inline-block;
+  color: #B3B3B3;
+  background-color: #FFFFFF;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+/* allow options to be more flexible on narrower screens */
+@media screen and (max-width: 420px) {
+  .size-option {
+    padding: 8px 10px;
+    min-width: 64px;
+    font-size: 11px;
+  }
+}
+
+.size-option:hover {
+  border-color: #A54399;
+}
+
+.size-option.active,
+input[type="radio"]:checked + .size-option {
+  border-color: #A54399;
+  background-color: #E4CBE1;
+  color: #A54399;
+}
+
+.product-out-of-stock-count {
+  margin-top: 10px;
+  font-family: Alexandria;
+  font-weight: 300;
+  font-style: Light;
+  font-size: 12px;
+  line-height: 140%;
+  color: #A54399;
+  box-sizing: border-box;
+}
+
+/* keep visually hidden utility */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Info blocks — flexible widths that keep original 375px on large screens */
+.product--pickup,
+.product--description,
+.trust-elements {
+  max-width: 375px;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 16px;
+}
+
+/* specifics for pickup and description typography preserved */
+.product--pickup {
+  gap: 24px;
+  margin-top: 20px;
+}
+.product--pickup .bold-text{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    width: 303px;
+}
+.product--pickup .bold-text p{
+  font-family: Alexandria;
+  font-weight: 600;
+  font-style: SemiBold;
+  font-size: 12px;
+  line-height: 140%;
+  text-transform: uppercase;
+  margin: 0;
+  margin-left: 5px;
+}
+.product--pickup .gray-text {
+  font-family: Alexandria;
+  font-weight: 300;
+  font-style: Light;
+  font-size: 12px;
+  line-height: 140%;
+  color: #B3B3B3;
+}
+.product--pickup p {
+  font-family: Alexandria;
+  font-weight: 300;
+  font-style: Light;
+  font-size: 12px;
+  line-height: 140%;
+  padding-top: 10px;
+  margin: 0;
+}
+.product--pickup .sign {
+  color: #58BC44;
+}
+
+/* product description */
+.product--description h3,
+.product--description .collapsible {
+  font-family: Alexandria;
+  font-weight: 600;
+  font-style: SemiBold;
+  font-size: 16px;
+  line-height: 100%;
+  margin: 0;
+}
+.product--description p {
+  font-family: Alexandria;
+  font-weight: 300;
+  font-style: Light;
+  font-size: 16px;
+  line-height: 24px;
+  margin: 0;
+}
+.product--description .divider {
+  border: none;
+  border-top: 1px solid #e5e5e5;
+  margin: 24px 0;
+}
+
+/* trust elements */
+.trust-elements {
+  margin-top: 50px;
+  gap: 8px;
+}
+.trust-elements p {
+  gap: 4px;
+  padding: 4px 8px;
+  font-family: Alexandria;
+  font-weight: 300;
+  font-style: Light;
+  font-size: 12px;
+  line-height: 140%;
+  color: #484848;
+  padding-top: 10px;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* Tablet / mobile stacking — ensure components fill available space */
+@media screen and (max-width: 1024px) {
+  .product--pickup,
+  .product--description,
+  .trust-elements,
+  .horse-owner-text {
+    max-width: 100%;
+  }
+}
+
+/* Mobile: tighten spacing, ensure all blocks are full-width inside their container */
+@media screen and (max-width: 768px) {
+  .custom-collapsible-header {
+    padding: 12px 0;
+  }
+
+  .custom-collapsible-content {
+    padding: 0 0 12px 0;
+  }
+
+  .product--pickup,
+  .product--description,
+  .trust-elements,
+  .horse-owner-text {
+    width: 327px;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .horse-owner-text {
+    height: auto;
+  }
+}
+
+
+</style>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const headers = document.querySelectorAll('#custom-collapsible-header');
+  
+  headers.forEach(header => {
+    header.addEventListener('click', function() {
+      const content = this.nextElementSibling;
+      const icon = this.querySelector('.custom-collapsible-icon');
+      
+      content.classList.toggle('active');
+      
+      if (content.classList.contains('active')) {
+        icon.textContent = '−';
+      } else {
+        icon.textContent = '+';
+      }
+    });
+  });
+});
+</script>

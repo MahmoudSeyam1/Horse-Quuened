@@ -1,0 +1,37 @@
+
+<div class="cart-related-recommendations" data-product-id="{{ product.id }}">
+  <div class="cart-related-product" data-product-handle="{{ product.handle }}">
+    {%- comment -%} This will be populated by JavaScript {%- endcomment -%}
+    <div class="cart-related-loading" style="text-align: center; padding: 20px;">
+      Loading related products...
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const recommendationsContainer = document.querySelector('.cart-related-recommendations');
+  if (!recommendationsContainer) return;
+  
+  const productId = recommendationsContainer.dataset.productId;
+  
+  // Fetch related products
+  fetch(`${window.location.origin}/recommendations/products?section_id=related-product-cart&product_id=${productId}&limit=1`)
+    .then(response => response.text())
+    .then(text => {
+      const html = document.createElement('div');
+      html.innerHTML = text;
+      
+      const recommendations = html.querySelector('.cart-related-product');
+      if (recommendations && recommendations.innerHTML.trim()) {
+        recommendationsContainer.innerHTML = recommendations.innerHTML;
+      } else {
+        recommendationsContainer.innerHTML = '<div class="no-recommendations" style="text-align: center; padding: 20px; color: #666;">No related products found</div>';
+      }
+    })
+    .catch(error => {
+      console.error('Error loading recommendations:', error);
+      recommendationsContainer.innerHTML = '<div class="error-loading" style="text-align: center; padding: 20px; color: #666;">Unable to load recommendations</div>';
+    });
+});
+</script>

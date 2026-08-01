@@ -1,0 +1,573 @@
+{%- liquid
+  assign bg_color = section.settings.background-color
+  assign block_alignment = section.settings.block-alignment
+  assign blog = blogs[section.settings.blog]
+  assign blog_heading = section.settings.blog-heading | escape
+  assign border = section.settings.border
+  assign container_width = section.settings.container-width
+  assign mobile_heading_alignment = section.settings.mobile-heading-alignment
+  assign mobile_media_layout = section.settings.mobile-media-layout
+  assign mobile_spacing_above = section.settings.mobile-spacing-above
+  assign mobile_spacing_below = section.settings.mobile-spacing-below
+  assign section_alignment = section.settings.section-alignment
+  assign selected_tag = section.settings.tag-select | downcase | escape
+  assign show_cta = section.settings.show-cta
+  assign show_date = section.settings.show-date
+  assign show_excerpt = section.settings.show-excerpt
+  assign spacing_above = section.settings.spacing-above
+  assign spacing_below = section.settings.spacing-below
+  assign view_more_text = section.settings.view-more-text | escape
+  assign white_text = section.settings.white-text
+  assign ai_gen_id = block.id | replace: '_', '' | downcase
+  assign loading = 'lazy'
+  if section.index < 3
+    assign loading = 'eager'
+  endif
+-%}
+
+<div
+  class="featured-blog--root"
+  data-section-id="{{ section.id }}"
+  data-aspect-ratio="{{ settings.image--article-size }}"
+  data-background-color="{{ bg_color }}"
+  data-border="{{ border }}"
+  data-container-width="{{ container_width }}"
+  data-mobile-spacing-above="{{ mobile_spacing_above }}"
+  data-mobile-spacing-below="{{ mobile_spacing_below }}"
+  {% if white_text %}
+    data-text-color="white"
+  {% endif %}
+  data-spacing-above="{{ spacing_above }}"
+  data-spacing-below="{{ spacing_below }}"
+>
+  <div class="featured-blog--wrapper" data-container="section">
+    <div
+      class="featured-blog--header-nav"
+      data-container="nav"
+      data-text-alignment="{{ section_alignment }}"
+      data-mobile-text-alignment="{{ mobile_heading_alignment }}"
+    >
+      {%- unless blog_heading == blank -%}
+        <div class="featured-blog--header">
+  <h2 class="featured-blog--heading" data-item="section-heading">
+    {{ blog_heading }}
+  </h2>
+
+  {% if section.settings.link-url != blank and section.settings.link-text != blank %}
+    <a href="{{ section.settings.link-url }}" class="featured-link-{{ section.id }}">
+      {{ section.settings.link-text }}
+    </a>
+  {% endif %}
+</div>
+
+      {%- endunless -%}
+
+    </div>
+
+    {%- 
+      render 'blog-grid',
+      section: section,
+      alignment: block_alignment,
+      blog: blog,
+      container_width: container_width,
+      mobile_media_layout: mobile_media_layout,
+      loading: loading,
+      selected_tag: selected_tag,
+      show_cta: show_cta,
+      show_date: show_date,
+      show_excerpt: show_excerpt,
+      transition_id: section.id
+    -%}
+  </div>
+</div>
+
+<style>
+  /* Root spacing: use comfortable left/right padding so the section appears centered on narrow viewports */
+  .featured-blog--root {
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding: 0px 70px;
+  }
+
+  /* Wrapper: center and enforce a max-width that won't be exceeded */
+  .featured-blog--wrapper {
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Map container-width setting -> sensible max widths (you can adjust px values) */
+  .featured-blog--root[data-container-width="1"] .featured-blog--wrapper { max-width: 540px; }
+  .featured-blog--root[data-container-width="2"] .featured-blog--wrapper { max-width: 720px; }
+  .featured-blog--root[data-container-width="3"] .featured-blog--wrapper { max-width: 960px; }
+  .featured-blog--root[data-container-width="4"] .featured-blog--wrapper { max-width: 1200px; }
+  .featured-blog--root[data-container-width="5"] .featured-blog--wrapper { max-width: 1440px; }
+
+  /* Header area: spread between heading and CTA; respect alignment setting */
+  .featured-blog--header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.featured-blog--heading {
+font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 20px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+text-transform: capitalize;
+
+}
+
+
+  .featured-link-{{ section.id }}{
+    font-size:16px;
+    font-weight:300 !important;
+    display: inline-block;
+    margin-top: 20px;
+    color: black !important;
+    border-bottom: 1px solid black !important;
+    cursor:pointer;
+    font-style: Light;
+    font-family:Alexandria;
+    line-height: 24px;
+    letter-spacing: 0%;
+
+  }
+
+  /* Ensure any carousel or grid inside wrapper doesn't force larger widths */
+  .featured-blog--wrapper .carousel--container,
+  .featured-blog--wrapper .blog-grid,
+  .featured-blog--wrapper .grid,
+  .featured-blog--wrapper .grid__item {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .article-card--root{
+      gap:16px !important;
+          display: flex;
+    flex-direction: column;
+  }
+
+  /* Make article images scale nicely and not overflow the wrapper */
+  .featured-blog--wrapper img {
+    display: block;
+    max-width: 100%;
+    height: 300px;
+    width: 100%;
+    object-fit: cover;
+  }
+  .article-card--heading{
+    font-family: Alexandria;
+font-weight: 500;
+font-style: Medium;
+font-size: 16px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+text-transform: uppercase;
+
+  }
+
+  .article-card--excerpt{
+    font-family: Montserrat;
+font-weight: 400;
+font-style: Italic;
+font-size: 14px;
+leading-trim: NONE;
+line-height: 140%;
+letter-spacing: 0%;
+text-transform: capitalize;
+
+  }
+  .read-more{
+    font-family: Alexandria;
+font-weight: 300;
+font-style: Light;
+font-size: 16px;
+leading-trim: NONE;
+line-height: 24px;
+letter-spacing: 0%;
+color: #A54399;
+
+  }
+
+  .read-more:after{
+    border-bottom: 1px solid #A54399 !important;
+  }
+
+  /* If your blog-grid uses cards with a fixed width, ensure they wrap responsively */
+  .featured-blog--wrapper .card,
+  .featured-blog--wrapper .article-card,
+  .featured-blog--wrapper .blog-card {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+
+  /* small tweaks for very large screens: keep wrapper centered */
+  @media (min-width: 1600px) {
+    .featured-blog--root[data-container-width="5"] .featured-blog--wrapper { max-width: 1600px; }
+  }
+
+/* Strong mobile horizontal layout — overrides almost anything */
+@media (max-width: 768px) {
+  .featured-blog--root {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  /* Horizontal scroll layout for mobile */
+  .featured-blog--wrapper .blog-grid--root,
+  .blog-grid--root[data-mobile-columns="1"] {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-snap-type: x mandatory !important;
+    box-sizing: border-box !important;
+    gap: 16px !important;
+    white-space: nowrap !important;
+    touch-action: pan-x !important;
+    padding-left: 16px !important;      /* ensure first card is fully visible */
+    padding-bottom: 8px !important;
+    height: auto !important;
+  }
+
+  /* Each article card style */
+  .featured-blog--wrapper .blog-grid--root > .article-card--root,
+  .blog-grid--root > .article-card--root {
+    display: inline-block !important;
+    flex: 0 0 auto !important;
+    width: 320px !important;             /* match second screenshot width */
+    box-sizing: border-box !important;
+    scroll-snap-align: start !important;
+    border-radius: 12px !important;
+    padding: 16px !important;            /* card padding */
+    background: #fff !important;
+  }
+
+  /* Image styling */
+  .featured-blog--wrapper .blog-grid--root img,
+  .blog-grid--root img {
+    width: 100% !important;
+    height: 220px !important;           /* match second screenshot height */
+    object-fit: cover !important;
+    border-radius: 12px !important;
+    display: block !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  /* Hide scrollbar for a clean look */
+  .featured-blog--wrapper .blog-grid--root::-webkit-scrollbar,
+  .blog-grid--root::-webkit-scrollbar {
+    height: 0;
+  }
+
+  /* Text spacing and style */
+  .article-card--heading {
+    margin-top: 12px !important;
+    margin-bottom: 6px !important;
+    text-transform: uppercase;
+  }
+
+  .article-card--excerpt {
+        margin-bottom: 10px;
+        height: 60px;
+        text-wrap: wrap;
+            margin-bottom: 6px !important;
+  }
+
+  .read-more {
+            margin-top: 15px;
+  }
+}
+</style>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.innerWidth <= 768) {
+    const scroller = document.querySelector('.blog-grid--root');
+    if (scroller) scroller.scrollLeft = 0;
+  }
+});
+</script>
+
+
+
+
+
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "class": "section--featured-blog",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Style and layout"
+    },
+    {
+      "id": "border",
+      "label": "Border",
+      "type": "select",
+      "options": [
+        {
+          "label": "Top",
+          "value": "top"
+        },
+        {
+          "label": "Bottom",
+          "value": "bottom"
+        },
+        {
+          "label": "Both",
+          "value": "both"
+        },
+        {
+          "label": "None",
+          "value": "none"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "id": "spacing-above",
+      "label": "Spacing above",
+      "type": "select",
+      "options": [
+        {
+          "label": "None",
+          "value": "none"
+        },
+        {
+          "label": "Half",
+          "value": "half"
+        },
+        {
+          "label": "Full",
+          "value": "full"
+        }
+      ],
+      "default": "full"
+    },
+    {
+      "id": "link-url",
+      "label": "Link",
+      "type": "url",
+      "info": "Entire block will become a link when no link text or description."
+    },
+    {
+      "id": "link-text",
+      "label": "Optional link",
+      "type": "text",
+      "default": "Optional link"
+    },
+    {
+      "id": "spacing-below",
+      "label": "Spacing below",
+      "type": "select",
+      "options": [
+        {
+          "label": "None",
+          "value": "none"
+        },
+        {
+          "label": "Half",
+          "value": "half"
+        },
+        {
+          "label": "Full",
+          "value": "full"
+        }
+      ],
+      "default": "full"
+    },
+    {
+      "id": "background-color",
+      "label": "Background color",
+      "type": "select",
+      "options": [
+        {
+          "label": "None",
+          "value": "none"
+        },
+        {
+          "label": "Light",
+          "value": "light"
+        },
+        {
+          "label": "Dark",
+          "value": "dark"
+        },
+        {
+          "label": "Accent 1",
+          "value": "accent-1"
+        },
+        {
+          "label": "Accent 2",
+          "value": "accent-2"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "id": "white-text",
+      "label": "Use white text color",
+      "type": "checkbox",
+      "default": false
+    },
+    {
+      "id": "section-alignment",
+      "label": "Heading and call-to-action alignment",
+      "type": "text_alignment",
+      "default": "center"
+    },
+    {
+      "id": "block-alignment",
+      "label": "Block alignment",
+      "type": "text_alignment",
+      "default": "center"
+    },
+    {
+      "id": "container-width",
+      "label": "Maximum width of container",
+      "type": "select",
+      "options": [
+        { "label": "Extra small", "value": "1" },
+        { "label": "Small", "value": "2" },
+        { "label": "Medium", "value": "3" },
+        { "label": "Large", "value": "4" },
+        { "label": "Extra large", "value": "5" }
+      ],
+      "default": "4"
+    },
+    {
+      "id": "tag-select",
+      "label": "Filter by tag",
+      "type": "text",
+      "default": "pinned",
+      "info": "Tag articles with 'pinned' or change this to match an existing tag"
+    },
+    {
+      "id": "show-cta",
+      "label": "Show call-to-action",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "id": "show-date",
+      "label": "Show date",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "id": "show-excerpt",
+      "label": "Show excerpt",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "id": "blog",
+      "label": "Choose blog",
+      "type": "blog"
+    },
+    {
+      "id": "blog-heading",
+      "label": "Heading",
+      "type": "text",
+      "default": "Blog posts"
+    },
+    {
+      "id": "view-more-text",
+      "label": "View more text",
+      "type": "text",
+      "default": "View more"
+    },
+    {
+      "type": "header",
+      "content": "Mobile"
+    },
+    {
+      "id": "mobile-spacing-above",
+      "label": "Spacing above",
+      "type": "select",
+      "options": [
+        {
+          "label": "None",
+          "value": "none"
+        },
+        {
+          "label": "Half",
+          "value": "half"
+        },
+        {
+          "label": "Full",
+          "value": "full"
+        }
+      ],
+      "default": "half"
+    },
+    {
+      "id": "mobile-spacing-below",
+      "label": "Spacing below",
+      "type": "select",
+      "options": [
+        {
+          "label": "None",
+          "value": "none"
+        },
+        {
+          "label": "Half",
+          "value": "half"
+        },
+        {
+          "label": "Full",
+          "value": "full"
+        }
+      ],
+      "default": "half"
+    },
+    {
+      "id": "mobile-heading-alignment",
+      "label": "Heading alignment",
+      "type": "text_alignment",
+      "default": "left",
+      "info": "Align the heading to balance it with the slideshow navigation arrows."
+    },
+    {
+      "type": "radio",
+      "id": "mobile-media-layout",
+      "label": "Media layout",
+      "options": [
+        { "label": "Slideshow", "value": "slideshow" },
+        { "label": "Grid", "value": "grid" }
+      ],
+      "default": "slideshow"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog posts",
+      "settings": {
+        "blog": "News"
+      }
+    }
+  ],
+  "disabled_on": {
+    "groups": ["aside"]
+  }
+}
+{% endschema %}

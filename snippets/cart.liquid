@@ -1,0 +1,1666 @@
+{%- liquid
+  assign all_items_added_t = 'cart.all_items_added' | t
+  assign checkout_t = 'cart.checkout' | t
+  assign order_notes_t = 'cart.order_notes' | t
+  assign price_t = 'cart.price' | t
+  assign quantity_t = 'cart.quantity' | t
+  assign subtotal_t = 'cart.subtotal' | t
+  assign total_t = 'cart.total' | t
+  assign remove_t = 'cart.remove' | t
+
+  assign empty_html_t = 'cart.empty_html' | t: collections_url: routes.all_products_collection_url
+  if settings.cart--empty-enabled
+    assign empty_html_t = 'cart.empty_with_list_html' | t
+  endif
+
+  assign shipping_taxes_t = 'cart.shipping_taxes_not_included' | t
+  if cart.taxes_included
+    assign shipping_taxes_t = 'cart.shipping_taxes_included' | t
+  endif
+
+  assign empty_list = linklists[settings.cart--empty-list]
+  
+  assign first_cart_product = cart.items.first.product
+  
+
+  assign target_item_count = 5
+  assign cart_is_complete = false
+  if cart.item_count >= target_item_count
+    assign cart_is_complete = true
+  endif
+-%}
+
+{%- capture cart_summary -%}
+  <div class="cart--summary">
+    <div class="cart--totals">
+      {%- unless cart.cart_level_discount_applications == blank -%}
+        <ul class="cart--discounts">
+          {%- for discount_application in cart.cart_level_discount_applications -%}
+            <li class="cart--discount">
+              <div data-item="nav-text">{{ discount_application.title }}</div>
+              <span data-item="nav-text" data-text-color="gray">
+                –<span class="money">{{ discount_application.total_allocated_amount | money }}
+                </span>
+              </span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endunless -%}
+      {% comment %} Dynamic Tax Calculation {% endcomment %}
+      {% assign tax_rate = 0.10 %}
+      {% assign tax_amount = cart.total_price | times: tax_rate %}
+      
+<div class="cart--total">
+  <div class="cart--subtotal-line">
+    <div data-item="block-heading" class="cart--subtotal-text">
+      {{- subtotal_t -}}
+    </div>
+    <div data-item="block-heading" class="cart--tax-text">
+    + GST ({{ tax_rate | times: 100 | remove: '.0' }}%)
+    </div>
+  </div>
+  
+  <div class="cart--total-price money" data-item="nav-text">
+    {{- cart.total_price | money -}}
+  </div>
+
+</div>
+    </div>
+
+    <a href="/checkout" id="cart--checkout-button">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15.625 20H4.375C3.34167 20 2.5 19.1592 2.5 18.125V9.375C2.5 8.34076 3.34167 7.5 4.375 7.5H15.625C16.6583 7.5 17.5 8.34076 17.5 9.375V18.125C17.5 19.1592 16.6583 20 15.625 20ZM4.375 8.75C4.03076 8.75 3.75 9.03 3.75 9.375V18.125C3.75 18.47 4.03076 18.75 4.375 18.75H15.625C15.9692 18.75 16.25 18.47 16.25 18.125V9.375C16.25 9.03 15.9692 8.75 15.625 8.75H4.375Z" fill="white"/>
+          <path d="M14.375 8.75C14.03 8.75 13.75 8.47 13.75 8.125V5C13.75 2.93243 12.0676 1.25 10 1.25C7.93243 1.25 6.25 2.93243 6.25 5V8.125C6.25 8.47 5.97 8.75 5.625 8.75C5.28 8.75 5 8.47 5 8.125V5C5 2.24243 7.24243 0 10 0C12.7576 0 15 2.24243 15 5V8.125C15 8.47 14.72 8.75 14.375 8.75Z" fill="white"/>
+          </svg>
+        Check out
+    </a>
+  </div>
+{%- endcapture -%}
+
+<cart-element
+  class="cart--root"
+  id="cart-root"
+  {% unless section.id == blank %}
+    data-section-id="{{ section.id }}"
+  {% endunless %}
+  data-view="{{ view }}"
+  data-container-width="3"
+  {% unless settings.transitions--other %}
+    data-transition-container="cart-{{ view }}"
+    data-transition-type="fade-in"
+    data-transition-cascade="vertical"
+    data-transition-cascade-interval="250"
+  {% endunless %}
+>
+  <form
+    class="cart--form"
+    action="{{ routes.cart_url }}"
+    method="post"
+    novalidate=""
+    {%- if view == 'drawer' -%}
+      data-drawer-scroll-container
+    {%- endif -%}
+  >
+    <div class="cart--wrapper">
+      <div class="cart--header">
+        <h2
+          class="cart--title"
+          data-item="section-heading"
+          {% unless settings.transitions--other %}
+            data-transition-item="cart-{{ view }}"
+            data-transition-type="slide-in"
+          {% endunless %}
+        >
+          My Bag (<span class="cart-item-count">{{ cart.item_count }}</span>)
+        </h2>
+      </div>
+
+      {%- unless settings.cart--shipping-limit == blank -%}
+        {%- liquid
+          assign free_shipping_limit = settings.cart--shipping-limit | times: 100.0
+          assign target_item_count = 5  
+
+          if cart.item_count >= target_item_count
+            assign width = 100
+          else
+            assign width = cart.item_count | times: 20.0
+          endif
+        -%}
+
+        <div class="cart--shipping">
+          {%- if cart_is_complete -%}
+            <!-- NEW: Discount Message when cart is complete -->
+            <div class="cart--shipping-message cart--discount-message" data-item="paragraph" style="color: #A54399; font-weight: 600;">
+              Congratulations! You Got $15 Discount
+            </div>
+          {%- else -%}
+            <!-- Original shipping message -->
+            <div class="cart--shipping-message" data-item="paragraph">
+              You are <span class="shipping-discount"> $15 </span> away from free shipping.
+            </div>
+          {%- endif -%}
+
+          <div
+            class="cart--shipping-bar"
+            {% unless settings.transitions--other %}
+              data-transition-item="cart-{{ view }}"
+              data-transition-type="custom"
+            {% endunless %}
+            style="--progress-percent:{{ width }}%;"
+          >
+            <div class="cart--shipping-progress"></div>
+          </div>
+        </div>
+      {%- endunless -%}
+
+      <div class="cart--body">
+        {%- if view == 'desktop' -%}
+          <div class="cart--headings" data-item="nav-text">
+            <div class="cart--heading--image"></div>
+            <div class="cart--heading--title"></div>
+            <div class="cart--heading--price">
+              {{- price_t -}}
+            </div>
+            <div class="cart--heading--quantity">
+              {{- quantity_t -}}
+            </div>
+            <div class="cart--heading--total">
+              {{- total_t -}}
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- if cart.items.size > 0 -%}
+          {%- for item in cart.items -%}
+            {%- liquid
+              assign preview_image = item.variant.featured_media.preview_image | default: item.product.featured_media.preview_image
+              if item.product.has_only_default_variant
+                assign preview_image = item.product.media[0].preview_image
+              endif
+            -%}
+
+            {%- capture item_image -%}
+              <a class="cart--item--image" href="{{ item.url }}" aria-label="{{ item.product.title }}">
+                {%- if preview_image == blank -%}
+                  {%- render 'placeholder', type: 'product', aspect_ratio: 1, placeholder_index: 1 -%}
+                {%- else -%}
+                  {{-
+                    preview_image |
+                    image_url: width: preview_image.width |
+                    image_tag: widths: "300, 500", sizes: '250px', loading: 'lazy'
+                  -}}
+                {%- endif -%}
+              </a>
+            {%- endcapture -%}
+
+            {%- capture item_quantity -%}
+              {%- assign id = view | append: '-updates-' | append: item.key -%}
+
+              <div class="cart--item--quantity">
+                {%-
+                  render 'quantity-selector',
+                  id: id,
+                  type: 'cart',
+                  value: item.quantity
+                -%}
+              </div>
+            {%- endcapture -%}
+
+            <div
+              class="cart--item"
+              data-variant-id="{{ item.variant_id }}"
+              data-management="{{ item.variant.inventory_management }}"
+              data-policy="{{ item.variant.inventory_policy }}"
+              data-quantity="{{ item.variant.inventory_quantity | default: 0 }}"
+              data-line-num="{{ forloop.index }}"
+              data-item-key="{{ item.key }}"
+              {% unless settings.transitions--other %}
+                data-transition-item="cart-{{ view }}"
+                {%- if async -%}
+                  data-transition-active="true"
+                {%- endif -%}
+              {% endunless %}
+            >
+              {%- if view == 'desktop' -%}
+                <div class="cart--item-content">
+                  <div class="cart--item-left">
+                    {{- item_image -}}
+                    <div class="cart--item-details">
+                      <div class="cart--item--title">
+                        <div data-item="block-heading">
+                          <a href="{{ item.url }}">{{ item.product.title }}</a>
+                        </div>
+
+                        {%- if item.selling_plan_allocation -%}
+                          <div class="cart--item--selling-plan" data-item="small-text">
+                            {{- item.selling_plan_allocation.selling_plan.name -}}
+                          </div>
+                        {%- endif -%}
+
+                        {%- assign property_size = item.properties | size -%}
+
+                        {%- if property_size > 0 -%}
+                          {%- for property in item.properties -%}
+                            {%- assign property_first_char = property.first | slice: 0 -%}
+
+                            {%- unless property.last == blank or property_first_char == '_' -%}
+                              {{ property.first }}:
+
+                              {%- if property.last contains '/uploads/' -%}
+                                <a href="{{ property.last }}">
+                                  {{ property.last | split: '/' | last }}
+                                </a>
+                              {%- else -%}
+                                {{ property.last }}
+                              {%- endif -%}
+                            {%- endunless -%}
+                          {%- endfor -%}
+                        {%- endif -%}
+                      </div>
+                      {{- item_quantity -}}
+                    </div>
+                  </div>
+
+                  <div class="cart--item-right">
+                    <div class="cart--item--price" data-item="nav-text">
+                      {%- if item.original_price != item.final_price -%}
+                        <div data-item="nav-text" data-text-color="gray">
+                          <s class="money">{{ item.original_price | money }}</s>
+                        </div>
+                      {%- endif -%}
+
+                      <div class="money cart-item-price">
+                        {{- item.final_price | money -}}
+                      </div>
+
+                      {%- if item.unit_price_measurement -%}
+                        <div class="cart--item--unit-price-container" data-item="small-text">
+                          {%- liquid
+                            echo item.unit_price | money | append: '/'
+                            if item.unit_price_measurement.reference_value != 1
+                              echo item.unit_price_measurement.reference_value
+                            endif
+                            echo item.unit_price_measurement.reference_unit
+                          -%}
+                        </div>
+                      {%- endif -%}
+
+                      {% if item.line_level_discount_allocations.size > 0 %}
+                        <div class="money" data-item="nav-text" data-text-color="gray">
+                          {%- for discount_allocation in item.line_level_discount_allocations -%}
+                            {{ discount_allocation.discount_application.title }} (-{{ discount_allocation.amount | money }})
+                          {%- endfor -%}
+                        </div>
+                      {% endif %}
+                    </div>
+                    
+                    <!-- Desktop Remove Button -->
+                    <button 
+                      class="cart--item-remove" 
+                      data-item="block-link" 
+                      type="button"
+                      data-line="{{ forloop.index }}"
+                      data-item-key="{{ item.key }}"
+                      aria-label="{{ remove_t }}"
+                      data-remove-item
+                    >
+                      <svg width="24" height="24" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 4L8 8M8 8L12 12M8 8L12 4M8 8L4 12" stroke="#A54399" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+              {%- else -%}
+                <div class="cart--item--mobile">
+                  <div class="cart--item-top">
+                    {{- item_image -}}
+                    <div class="cart--item--info">
+                      <div class="cart--item--title">
+                        <div data-item="block-heading">
+                          <a href="{{ item.url }}">{{ item.product.title }}</a>
+                        </div>
+
+                        <button 
+                          class="quantity-selector--remove" 
+                          data-item="block-link" 
+                          type="button"
+                          data-line="{{ forloop.index }}"
+                          data-item-key="{{ item.key }}"
+                          aria-label="{{ remove_t }}"
+                          data-remove-item
+                        >
+                          <svg width="24" height="24" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 4L8 8M8 8L12 12M8 8L12 4M8 8L4 12" stroke="#A54399" stroke-linecap="round"/>
+                          </svg>
+                        </button>
+                      </div>
+
+                      <div class="cart--item--price-mobile">
+                        <div class="cart--item--total money cart-item-price">
+                          {{- item.final_price | money -}}
+                        </div>
+                        <div class="cart--item-bottom">
+                          {{- item_quantity -}}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        {%- else -%}
+          <div class="cart--empty" data-text-alignment="center">
+            <div class="cart--empty-text" data-item="paragraph">
+              {{- empty_html_t -}}
+            </div>
+
+            {%- if settings.cart--empty-enabled and empty_list.links.size > 0 -%}
+              <div class="cart--empty-list">
+                {%- for link in empty_list.links -%}
+                  <a class="cart--empty-link" href="{{ link.url }}" data-item="block-link">
+                    <span>{{- link.title -}}</span>
+                  </a>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <!-- Perfect Match Section with Real Related Products -->
+      {%- if cart.items.size > 0 and first_cart_product -%}
+        <div class="cart--perfect-match" id="cart-perfect-match">
+          <h3 class="perfect-match-title">PERFECT MATCH FOR YOUR PURCHASE</h3>
+          <div class="perfect-match-simple-wrapper">
+            {%- 
+              render 'related-product-cart',
+              product: first_cart_product
+            -%}
+          </div>
+        </div>
+      {%- endif -%}
+
+      {%- if view == 'desktop' and cart.items.size > 0 -%}
+        <div
+          class="cart--footer"
+          {% unless settings.transitions--other %}
+            data-transition-item="cart-{{ view }}"
+            {%- if async -%}
+              data-transition-active="true"
+            {%- endif -%}
+          {% endunless %}
+        >
+          {{- cart_notes -}}
+          {{- cart_summary -}}
+        </div>
+      {%- else -%}
+        {{- cart_notes -}}
+      {%- endif -%}
+    </div>
+
+    {%- liquid
+      unless view == 'desktop' and cart.items.size > 0
+        echo cart_summary
+      endunless
+    -%}
+  </form>
+</cart-element>
+
+
+<script>
+
+class CartManager {
+  constructor() {
+    this.cartRoot = document.getElementById('cart-root');
+    this.sectionId = this.cartRoot?.dataset?.sectionId || 'cart-drawer';
+    this.programmaticTimeout = 600;
+    this.isProcessing = false;
+    this.originalThemeHandlers = new WeakMap();
+
+    this.perfectMatchInitialized = false;
+    this.debug = false;
+
+    // previous cart count used for any logic (kept internally)
+    this.previousCartCount = 0;
+
+    // store original header html so we can restore if theme breaks it
+    this.originalCartIcon = null;
+    this.hasPreservedIcon = false;
+
+    this.init();
+  }
+
+  async init() {
+    this.preserveCartIcon();
+    // initialize previous count from server
+    try {
+      this.previousCartCount = await this.getCurrentCartCount();
+    } catch (e) {
+      this.previousCartCount = 0;
+    }
+
+    this.setupEventListeners();
+    this.setupCartUpdates();
+    // call without cart object (will fetch internally)
+    this.updateDiscountMessage();
+
+    // hide visual badges (user asked to remove visual badge)
+    this.hideVisualCartBadges();
+    this.ensureCartIconStructure();
+  }
+
+  preserveCartIcon() {
+    const headerCart = document.querySelector('.header--cart');
+    if (!headerCart) return;
+    this.originalCartIcon = headerCart.innerHTML;
+    this.hasPreservedIcon = true;
+    if (this.debug) console.log('preserved header--cart html');
+  }
+
+  restoreCartIcon() {
+    const headerCart = document.querySelector('.header--cart');
+    if (!headerCart || !this.hasPreservedIcon) return false;
+    const hasIcon = headerCart.querySelector('svg, .icon, .header-icon');
+    const hasOnlyText = /^\s*\d+\s*$/.test(headerCart.textContent?.trim() || '');
+    if (hasOnlyText && !hasIcon) {
+      headerCart.innerHTML = this.originalCartIcon;
+      this.updateCartCountInRestoredIcon();
+      return true;
+    }
+    return false;
+  }
+
+  updateCartCountInRestoredIcon() {
+    const headerCart = document.querySelector('.header--cart');
+    if (!headerCart) return;
+    const countElements = headerCart.querySelectorAll('[data-cart-count], .header--cart-count, .cart-count-badge');
+    countElements.forEach(el => {
+      el.textContent = String(this.previousCartCount || 0);
+      el.setAttribute('data-count', String(this.previousCartCount || 0));
+    });
+  }
+
+  async getCurrentCartCount() {
+    try {
+      const resp = await fetch('/cart.js', { credentials: 'same-origin', cache: 'no-store' });
+      const cart = await resp.json();
+      return cart.item_count || 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  // Hide the visual badge elements so the numeric count is not shown beside the icon.
+  // This preserves the internal count attributes but removes the UX element.
+  hideVisualCartBadges() {
+    try {
+      const selectors = [
+        '.header-cart-badge',
+        '.cart-count-badge',
+        '.header--cart-count',
+        '.ai-cart-count-badge'
+      ].join(',');
+      const els = document.querySelectorAll(selectors);
+      els.forEach(el => {
+        // hide visually but keep in DOM for logic if needed
+        el.style.setProperty('display', 'none', 'important');
+        el.style.setProperty('visibility', 'hidden', 'important');
+      });
+
+      // Also hide inline text nodes that might be direct text children of header--cart
+      const headerCart = document.querySelector('.header--cart');
+      if (headerCart) {
+        // remove stray numeric-only text nodes
+        Array.from(headerCart.childNodes).forEach(node => {
+          if (node.nodeType === Node.TEXT_NODE && /^\s*\d+\s*$/.test(node.textContent || '')) {
+            node.textContent = '';
+          }
+        });
+      }
+    } catch (e) {
+      if (this.debug) console.warn('hideVisualCartBadges failed', e);
+    }
+  }
+
+  ensureCartIconStructure() {
+    const headerCart = document.querySelector('.header--cart');
+    if (!headerCart) return;
+    if (this.restoreCartIcon()) return;
+
+    let icon = headerCart.querySelector('svg, .icon, .header-icon');
+    let countBadge = headerCart.querySelector('.header-cart-badge, .cart-count-badge, .header--cart-count');
+
+    if (!icon) {
+      icon = document.createElement('div');
+      icon.className = 'header-cart-icon';
+      icon.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3H5L5.4 5M7 13H17L21 5H5.4M7 13L5.4 5M7 13L4.7 15.3C4.3 15.7 4.6 16.5 5.2 16.5H17M17 16.5C15.9 16.5 15 17.4 15 18.5C15 19.6 15.9 20.5 17 20.5C18.1 20.5 19 19.6 19 18.5C19 17.4 18.1 16.5 17 16.5ZM9 18.5C9 19.6 8.1 20.5 7 20.5C5.9 20.5 5 19.6 5 18.5C5 17.4 5.9 16.5 7 16.5C8.1 16.5 9 17.4 9 18.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      headerCart.prepend(icon);
+    }
+
+    if (!countBadge) {
+      // create but keep it hidden (we're asked to remove visual badge)
+      countBadge = document.createElement('span');
+      countBadge.className = 'header-cart-badge cart-count-badge';
+      countBadge.setAttribute('data-count', String(this.previousCartCount || 0));
+      countBadge.style.setProperty('display', 'none', 'important');
+      headerCart.appendChild(countBadge);
+    }
+
+    // always hide any visible numeric node afterward
+    this.hideVisualCartBadges();
+  }
+
+  setupEventListeners() {
+    // remove item
+    document.addEventListener('click', (e) => {
+      const removeBtn = e.target.closest('[data-remove-item]');
+      if (removeBtn) {
+        e.preventDefault();
+        this.removeItem(removeBtn);
+      }
+    });
+
+    // quantity change
+    document.addEventListener('change', (e) => {
+      const input = e.target;
+      if (!input) return;
+      const isQty = input.matches('.quantity-selector--input') ||
+                    input.matches('input[type="number"]') ||
+                    input.matches('input.qty');
+      if (!isQty) return;
+
+      const lastProg = parseInt(input.dataset.lastProgrammatic || '0', 10);
+      if (lastProg && (Date.now() - lastProg) < this.programmaticTimeout) {
+        delete input.dataset.lastProgrammatic;
+        return;
+      }
+      this.updateQuantity(input);
+    });
+
+    // quantity +/- click (capture)
+    document.addEventListener('click', (e) => {
+      if (this.isProcessing) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+
+      const plusSelectors = [
+        '.quantity-selector--plus',
+        '.quantity-selector__plus',
+        '.qty-plus',
+        '.quantity-increase',
+        '[data-quantity-plus]',
+        '[data-quantity-increase]',
+        '[data-action="increase"]',
+        '[aria-label="increase quantity"]'
+      ].join(',');
+
+      const minusSelectors = [
+        '.quantity-selector--minus',
+        '.quantity-selector__minus',
+        '.qty-minus',
+        '.quantity-decrease',
+        '[data-quantity-minus]',
+        '[data-quantity-decrease]',
+        '[data-action="decrease"]',
+        '[aria-label="decrease quantity"]'
+      ].join(',');
+
+      const plusBtn = e.target.closest(plusSelectors);
+      const minusBtn = e.target.closest(minusSelectors);
+
+      if (plusBtn || minusBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+
+        this.isProcessing = true;
+
+        requestAnimationFrame(() => {
+          try {
+            if (plusBtn) this.handleQuantityButton(plusBtn, 'plus');
+            if (minusBtn) this.handleQuantityButton(minusBtn, 'minus');
+          } finally {
+            setTimeout(() => { this.isProcessing = false; }, 50);
+          }
+        });
+      }
+    }, true);
+
+    // prevent theme quantity interfering
+    this.disableThemeQuantitySelectors();
+  }
+
+  disableThemeQuantitySelectors() {
+    const themeSelectors = document.querySelectorAll('.quantity-selector, [data-quantity]');
+    themeSelectors.forEach(selector => {
+      try {
+        if (!this.originalThemeHandlers.has(selector)) {
+          this.originalThemeHandlers.set(selector, {
+            onclick: selector.onclick,
+            addEventListener: selector.addEventListener
+          });
+        }
+        const newSelector = selector.cloneNode(true);
+        selector.parentNode.replaceChild(newSelector, selector);
+        newSelector.onclick = null;
+      } catch (e) {
+        if (this.debug) console.warn('disableThemeQuantitySelectors failed', e);
+      }
+    });
+  }
+
+  handleQuantityButton(button, action) {
+    const container = button.closest('.quantity-selector') ||
+                     button.closest('[data-quantity]') ||
+                     button.closest('.cart--item--quantity') ||
+                     button.parentElement;
+    let input = container?.querySelector('input[type="number"], input.qty, .quantity-selector--input');
+    if (!input) {
+      const cartItem = button.closest('.cart--item');
+      input = cartItem?.querySelector('input[type="number"]');
+    }
+    if (!input) {
+      console.warn('Could not find quantity input for button', button);
+      return;
+    }
+    let currentValue = parseInt(input.value, 10);
+    if (Number.isNaN(currentValue) || currentValue < 1) currentValue = 1;
+    if (action === 'plus') currentValue += 1;
+    else currentValue = Math.max(1, currentValue - 1);
+
+    input.value = currentValue;
+    input.dataset.lastProgrammatic = String(Date.now());
+    this.updateQuantity(input);
+  }
+
+  setupCartUpdates() {
+    document.addEventListener('cart:updated', () => { this.refreshCart(); });
+  }
+
+  // updateDiscountMessage now accepts optional cart object; if not provided it will fetch /cart.js
+  async updateDiscountMessage(cart = null) {
+    try {
+      // if no cart passed in, fetch current cart json
+      if (!cart) {
+        const resp = await fetch('/cart.js', { credentials: 'same-origin', cache: 'no-store' });
+        cart = await resp.json();
+      }
+
+      const shippingContainer = document.querySelector('.cart--shipping');
+      if (!shippingContainer) return;
+
+      // Use cart.total_price or subtotal_price (Shopify returns subtotal_price / total_price in cents)
+      const cents = Number(cart.total_price ?? cart.subtotal_price ?? 0);
+      const subtotal = (cents / 100) || 0;
+
+      const targetAmount = 150; // $150 target for free shipping
+      const remaining = Math.max(0, +(targetAmount - subtotal).toFixed(2)); // keep 2 decimals
+
+      // progress: 0..100% mapping subtotal from 0 -> targetAmount; clamp
+      const progressPercent = Math.min(100, Math.round((Math.min(subtotal, targetAmount) / targetAmount) * 100));
+
+      const progressBar = shippingContainer.querySelector('.cart--shipping-progress');
+      if (progressBar) {
+        progressBar.style.width = `${progressPercent}%`;
+        progressBar.style.setProperty('--progress-percent', `${progressPercent}%`);
+      }
+
+      const old = shippingContainer.querySelector('.cart--shipping-message');
+      if (old) old.remove();
+
+      const newMessage = document.createElement('div');
+      newMessage.className = (remaining <= 0) ? 'cart--shipping-message cart--discount-message' : 'cart--shipping-message';
+      newMessage.setAttribute('data-item', 'paragraph');
+
+      if (remaining <= 0) {
+        newMessage.style.cssText = 'color: #A54399; font-weight: 600;';
+        newMessage.textContent = 'Congratulations! You Got free shipping.';
+      } else {
+        // format remaining with 2 decimals, drop .00 if integer
+        const formatted = Number.isInteger(remaining) ? remaining.toString() : remaining.toFixed(2);
+        newMessage.innerHTML = `You are <span class="shipping-discount"> $${formatted} </span> away from free shipping.`;
+      }
+
+      const shippingBar = shippingContainer.querySelector('.cart--shipping-bar');
+      if (shippingBar) shippingContainer.insertBefore(newMessage, shippingBar);
+    } catch (err) {
+      if (this.debug) console.error('updateDiscountMessage error', err);
+    }
+  }
+
+  async removeItem(button) {
+    const line = button.dataset.line || 0;
+    const originalHTML = button.innerHTML;
+    button.disabled = true;
+    button.innerHTML = '<svg width="16" height="16" viewBox="0 0 38 38" stroke="#A54399"><g fill="none" fill-rule="evenodd"><g transform="translate(1 1)" stroke-width="2"><circle stroke-opacity=".5" cx="18" cy="18" r="18"/><path d="M36 18c0-9.94-8.06-18-18-18"><animateTransform attributeName="transform" type="rotate" from="0 18 18" to="360 18 18" dur="1s" repeatCount="indefinite"/></path></g></g></svg>';
+    try {
+      const resp = await fetch('/cart/change.js', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ line: Number(line), quantity: 0 })
+      });
+      const cart = await resp.json();
+      await this.updateCartUI(cart);
+      if (cart.item_count === 0) this.closeCartDrawer();
+    } catch (err) {
+      console.error('Error removing item', err);
+      button.disabled = false;
+      button.innerHTML = originalHTML;
+    }
+  }
+
+  async updateQuantity(input) {
+    const cartItem = input.closest('.cart--item');
+    if (!cartItem) {
+      console.warn('updateQuantity: cannot locate cart item for input', input);
+      return;
+    }
+    const lineNum = cartItem.dataset.lineNum || cartItem.dataset.line;
+    const quantity = Math.max(1, parseInt(input.value, 10) || 1);
+    input.dataset.lastProgrammatic = String(Date.now());
+    try {
+      const response = await fetch('/cart/change.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ line: Number(lineNum), quantity: Number(quantity) })
+      });
+      const cart = await response.json();
+      await this.updateCartUI(cart);
+      if (cart.item_count === 0) this.closeCartDrawer();
+    } catch (err) {
+      console.error('Error updating quantity', err);
+    }
+  }
+
+  async refreshCart() {
+    try {
+      const response = await fetch('/cart.js', { credentials: 'same-origin', cache: 'no-store' });
+      const cart = await response.json();
+      await this.updateCartUI(cart);
+    } catch (err) {
+      console.error('refreshCart error', err);
+    }
+  }
+
+  // Main UI update path used after cart fetches
+  async updateCartUI(cart) {
+    try {
+      const previousCount = this.previousCartCount;
+      const newCount = Number(cart.item_count || 0);
+
+      // Ensure header structure and hide any visual badges
+      this.ensureCartIconStructure();
+      this.hideVisualCartBadges();
+
+      // Update internal state attribute on header
+      const headerCart = document.querySelector('.header--cart');
+      if (headerCart) {
+        headerCart.setAttribute('data-cart-count', String(newCount));
+        headerCart.setAttribute('aria-label', `${newCount} items in cart`);
+      }
+
+      // Update cart drawer & summary with server-rendered section
+      await this.updateCartElements(cart);
+
+      // update shipping & discount messages
+      this.updateShippingBar(newCount);
+      await this.updateDiscountMessage(cart);
+
+      // ==== NEW FIX: If cart is emptied, clear perfectMatchReloaded so a future add can reload again ====
+      if (newCount === 0) {
+        try { sessionStorage.removeItem('perfectMatchReloaded'); } catch (e) { /* ignore */ }
+      }
+      // =============================================================================================
+
+      // We NO LONGER auto-reload. Instead, rely on surgical update to inject new content.
+      // Save new previous count
+      this.previousCartCount = newCount;
+    } catch (e) {
+      console.error('updateCartUI failed', e);
+    }
+  }
+
+  // Update the header badges - keep them hidden visually but maintain data attributes
+  async updateCartCount(count) {
+    try {
+      const n = Number(count || 0);
+      const headerCart = document.querySelector('.header--cart');
+      if (headerCart) {
+        headerCart.setAttribute('data-cart-count', String(n));
+        headerCart.setAttribute('aria-label', `${n} items in cart`);
+      }
+      // Maintain hidden badge elements so other theme logic depending on them won't break
+      const selectors = '.header-cart-badge, .cart-count-badge, .header--cart-count, .ai-cart-count-badge, .cart-item-count';
+      const els = document.querySelectorAll(selectors);
+      els.forEach(el => {
+        el.setAttribute('data-count', String(n));
+        // Keep them hidden:
+        el.style.setProperty('display', 'none', 'important');
+        el.style.setProperty('visibility', 'hidden', 'important');
+      });
+    } catch (err) {
+      if (this.debug) console.error('updateCartCount error', err);
+    }
+  }
+
+  // surgical DOM update (preserve focus / scroll) - fetch uses cache-busting to avoid stale HTML
+  async updateCartElements(cart) {
+    try {
+      const timestamp = Date.now();
+      const response = await fetch(`/cart?section_id=${encodeURIComponent(this.sectionId)}&_=${timestamp}`, { credentials: 'same-origin', cache: 'no-store' });
+      if (!response.ok) throw new Error('Failed to fetch cart section HTML');
+      const html = await response.text();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const newCartContent = doc.querySelector('.cart--root') || doc.querySelector(`[data-section-id="${this.sectionId}"]`);
+      if (!newCartContent || !this.cartRoot) {
+        // If we couldn't find server HTML, fallback to only updating counts/summary
+        await this.simpleCartUpdate();
+        return;
+      }
+      await this.performSurgicalUpdate(newCartContent, cart);
+      return;
+    } catch (error) {
+      console.error('Error updating cart elements:', error);
+      await this.simpleCartUpdate();
+    }
+  }
+
+  // keep small fallback updates when server-rendered section is unavailable
+  async simpleCartUpdate() {
+    try {
+      const response = await fetch('/cart.js', { credentials: 'same-origin', cache: 'no-store' });
+      const cart = await response.json();
+      await this.updateCartCount(cart.item_count);
+      await this.updateDiscountMessage(cart);
+      this.updateShippingBar(cart.item_count);
+    } catch (err) {
+      console.error('simpleCartUpdate failed', err);
+    }
+  }
+
+  updateShippingBar(itemCount) {
+    const shippingBar = document.querySelector('.cart--shipping-progress');
+    if (!shippingBar) return;
+    const targetItemCount = 5;
+    const width = itemCount >= targetItemCount ? 100 : Math.min(100, itemCount * 20);
+    shippingBar.style.width = `${width}%`;
+    shippingBar.style.setProperty('--progress-percent', `${width}%`);
+  }
+
+  closeCartDrawer() {
+    const closeButton = document.querySelector('[data-drawer-close], .drawer-close, .drawer__close-button');
+    if (closeButton) { closeButton.click(); return; }
+    const drawer = document.querySelector('.drawer, [data-drawer], .cart-drawer');
+    if (drawer) { drawer.classList.remove('active','open','is-visible'); drawer.setAttribute('aria-hidden','true'); }
+    const overlay = document.querySelector('.drawer--overlay, .drawer-overlay');
+    if (overlay) overlay.click();
+    document.dispatchEvent(new CustomEvent('drawer:close'));
+  }
+
+  // Perform surgical update while retaining focus & scroll
+  async performSurgicalUpdate(newCartContent, cart = null) {
+    try {
+      const currentFocus = document.activeElement;
+      const focusFp = this._getFocusFingerprint(currentFocus, this.cartRoot);
+      const currentScroll = (this.cartRoot && typeof this.cartRoot.scrollTop === 'number') ? this.cartRoot.scrollTop : 0;
+
+      this.updateCartSurgically(this.cartRoot, newCartContent);
+
+      // Try to restore focus
+      let restoredEl = this._findFocusedElementFromFingerprint(focusFp, this.cartRoot) || null;
+      if (!restoredEl && currentFocus && currentFocus.id) restoredEl = document.getElementById(currentFocus.id);
+      if (!restoredEl) restoredEl = this.cartRoot ? this.cartRoot.querySelector('input, textarea, button, [tabindex]') : null;
+      if (restoredEl && typeof restoredEl.focus === 'function') {
+        try { restoredEl.focus({ preventScroll: true }); } catch (e) { try { restoredEl.focus(); } catch (e2) {} }
+      }
+
+      if (this.cartRoot && typeof currentScroll === 'number' && isFinite(currentScroll)) {
+        try { this.cartRoot.scrollTop = currentScroll; } catch (e) { if (this.debug) console.warn('Failed to restore scrollTop', e); }
+      }
+
+      setTimeout(() => this.disableThemeQuantitySelectors(), 100);
+
+      // After surgical update, update discount message (if cart object provided reuse it, else fetch)
+      try { await this.updateDiscountMessage(cart); } catch(e) { /* ignore */ }
+
+    } catch (error) {
+      console.error('performSurgicalUpdate error', error);
+      await this.simpleCartUpdate();
+    }
+  }
+
+  _getFocusFingerprint(el, root) {
+    if (!el) return null;
+    if (el.dataset && el.dataset.lineKey) return { type: 'data-line-key', value: el.dataset.lineKey };
+    if (el.id) return { type: 'id', value: el.id };
+    if (el.getAttribute && el.getAttribute('name')) return { type: 'name', value: el.getAttribute('name') };
+    function buildPath(node, stop) {
+      const path = []; let cur = node;
+      while (cur && cur !== stop && cur.parentNode) {
+        const parent = cur.parentNode;
+        const idx = Array.prototype.indexOf.call(parent.childNodes, cur);
+        path.unshift(idx);
+        cur = parent;
+      }
+      return path;
+    }
+    const path = buildPath(el, root || document.body);
+    return { type: 'path', value: path };
+  }
+
+  _findFocusedElementFromFingerprint(fp, root) {
+    if (!fp) return null;
+    root = root || document;
+    try {
+      if (fp.type === 'data-line-key') return root.querySelector('[data-line-key="' + CSS.escape(fp.value) + '"]');
+      if (fp.type === 'id') return root.getElementById ? root.getElementById(fp.value) : root.querySelector('#' + CSS.escape(fp.value));
+      if (fp.type === 'name') return root.querySelector('[name="' + CSS.escape(fp.value) + '"]');
+      if (fp.type === 'path') {
+        let cur = root;
+        for (let i = 0; i < fp.value.length; i++) {
+          const idx = fp.value[i];
+          if (!cur || !cur.childNodes || idx >= cur.childNodes.length) return null;
+          cur = cur.childNodes[idx];
+        }
+        return (cur && cur.nodeType === 1) ? cur : null;
+      }
+    } catch (e) {
+      if (this.debug) console.warn('fingerprint lookup error', e);
+      return null;
+    }
+    return null;
+  }
+
+  updateCartSurgically(existingCart, newCart) {
+    // Try to sync count, body, perfect-match, summary, footer
+    try {
+      const newCountEl = newCart.querySelector('.cart-item-count');
+      const newText = newCountEl ? (newCountEl.textContent || '').trim() : String(this.previousCartCount || 0);
+
+      const existingCountContainer = existingCart.querySelector('.cart-item-count');
+      if (existingCountContainer) {
+        const containsIcon = !!existingCountContainer.querySelector('svg, .icon, .header-icon');
+        if (!containsIcon) {
+          existingCountContainer.textContent = newText;
+        } else {
+          let numericChild = Array.from(existingCountContainer.childNodes).find(n =>
+            n.nodeType === Node.TEXT_NODE && /^\s*\d+\s*$/.test(n.textContent || '')
+          );
+          if (!numericChild) numericChild = existingCountContainer.querySelector('.cart-count-badge, .header-cart-badge, .count-number');
+          if (numericChild && numericChild.nodeType === Node.TEXT_NODE) numericChild.textContent = newText;
+          else if (numericChild) { numericChild.textContent = newText; numericChild.setAttribute && numericChild.setAttribute('data-count', newText); }
+          else {
+            const span = document.createElement('span');
+            span.className = 'cart-count-badge';
+            span.textContent = newText;
+            span.setAttribute('data-count', newText);
+            span.style.marginLeft = '6px';
+            existingCountContainer.appendChild(span);
+          }
+        }
+      }
+    } catch (e) {
+      if (this.debug) console.warn('safe count sync failed', e);
+    }
+
+    try {
+      const existingBody = existingCart.querySelector('.cart--body');
+      const newBody = newCart.querySelector('.cart--body');
+      if (existingBody && newBody && existingBody.innerHTML !== newBody.innerHTML) {
+        existingBody.innerHTML = newBody.innerHTML;
+      }
+    } catch (e) {
+      if (this.debug) console.warn('update cart body failed', e);
+    }
+
+    try {
+      const existingPerfectMatch = existingCart.querySelector('.cart--perfect-match');
+      const newPerfectMatch = newCart.querySelector('.cart--perfect-match');
+
+      function extractHandle(node) {
+        if (!node) return null;
+        if (node.dataset && node.dataset.productHandle) return node.dataset.productHandle;
+        const a = node.querySelector('a[href*="/products/"]');
+        if (a) {
+          const m = a.getAttribute('href').match(/\/products\/([^\/?]+)/);
+          if (m) return m[1];
+        }
+        return null;
+      }
+      function isStillLoading(node) {
+        if (!node) return false;
+        if (node.querySelector('.related-loading, .loading, .perfect-match-loading')) return true;
+        const txt = (node.textContent || '').trim().toLowerCase();
+        return txt.includes('loading related products') || txt.includes('loading...');
+      }
+
+      const existingHandle = extractHandle(existingPerfectMatch);
+      const newHandle = extractHandle(newPerfectMatch);
+
+      if (existingPerfectMatch && newPerfectMatch) {
+        if (existingHandle && newHandle && existingHandle !== newHandle) {
+          existingPerfectMatch.innerHTML = newPerfectMatch.innerHTML;
+          this.perfectMatchInitialized = true;
+          this.tryInitPerfectMatch(existingPerfectMatch);
+        } else if (isStillLoading(existingPerfectMatch)) {
+          // replace loading markup with server markup and attempt hydrate
+          existingPerfectMatch.innerHTML = newPerfectMatch.innerHTML;
+          this.perfectMatchInitialized = true;
+          this.tryInitPerfectMatch(existingPerfectMatch);
+        }
+      } else if (!existingPerfectMatch && newPerfectMatch) {
+        const bodyEl = existingCart.querySelector('.cart--body') || existingCart;
+        if (bodyEl) {
+          const clone = newPerfectMatch.cloneNode(true);
+          bodyEl.after(clone);
+          this.perfectMatchInitialized = true;
+          this.tryInitPerfectMatch(clone);
+        }
+      } else if (existingPerfectMatch && !newPerfectMatch) {
+        existingPerfectMatch.remove();
+        this.perfectMatchInitialized = false;
+      }
+
+      // NEW: If perfect match still contains a loading state, trigger a one-time reload
+      // This solves cases where the related/perfect-match area is still showing a spinner/placeholder.
+      try {
+        const pmNode = existingPerfectMatch || newPerfectMatch;
+        if (pmNode && isStillLoading(pmNode)) {
+          if (sessionStorage.getItem('perfectMatchReloaded') !== '1') {
+            try { sessionStorage.setItem('perfectMatchReloaded', '1'); } catch (e) { /* ignore */ }
+            // synchronous reload to force server markup; caller should stop further UI updates
+            window.location.reload();
+            return;
+          }
+        }
+      } catch (e) {
+        if (this.debug) console.warn('perfect-match reload check failed', e);
+      }
+
+    } catch (e) {
+      if (this.debug) console.warn('perfect match sync failed', e);
+    }
+
+    try {
+      const existingSummary = existingCart.querySelector('.cart--summary');
+      const newSummary = newCart.querySelector('.cart--summary');
+      if (existingSummary && newSummary && existingSummary.innerHTML !== newSummary.innerHTML) {
+        existingSummary.innerHTML = newSummary.innerHTML;
+      }
+    } catch (e) { if (this.debug) console.warn('summary sync failed', e); }
+
+    try {
+      const existingFooter = existingCart.querySelector('.cart--footer');
+      const newFooter = newCart.querySelector('.cart--footer');
+      if (existingFooter && newFooter && existingFooter.innerHTML !== newFooter.innerHTML) {
+        existingFooter.innerHTML = newFooter.innerHTML;
+      }
+    } catch (e) { if (this.debug) console.warn('footer sync failed', e); }
+  }
+
+  tryInitPerfectMatch(rootNode) {
+    if (!rootNode) return;
+    try {
+      window.dispatchEvent(new CustomEvent('perfectmatch:hydrate', { detail: { root: rootNode } }));
+      if (window.RelatedProduct && typeof window.RelatedProduct.init === 'function') {
+        try { window.RelatedProduct.init(rootNode); } catch (e) { /* ignore */ }
+      }
+    } catch (e) {
+      if (this.debug) console.warn('tryInitPerfectMatch error', e);
+    }
+  }
+}
+
+// add to cart helper — robust button resolution & ensure cart is refreshed immediately
+// add to cart helper — robust button resolution & ensure cart is refreshed immediately
+async function addToCartAndOpen(variantId, qty = 1, eventOrButton = null) {
+  if (!variantId) return;
+  let originalText = '';
+  let button = null;
+
+  // Resolve button element robustly
+  if (eventOrButton && eventOrButton.target) {
+    button = eventOrButton.target.closest('[data-add-to-cart], [data-ajax-add], .add-to-cart, button, a');
+  } else if (eventOrButton instanceof Element) {
+    button = eventOrButton;
+  } else {
+    // fallback: query the page for a matching add-to-cart with this variant
+    button = document.querySelector(`[data-variant-id="${variantId}"], [data-id="${variantId}"], [data-variant-id='${variantId}']`);
+  }
+
+  let shouldResetButton = false;
+
+  try {
+    if (button) {
+      originalText = button.innerHTML;
+      button.innerHTML = 'Adding...';
+      button.disabled = true;
+      shouldResetButton = true;
+    }
+
+    const resp = await fetch('/cart/add.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ id: Number(variantId), quantity: Number(qty) })
+    });
+
+    if (!resp.ok) throw new Error('Add to cart failed');
+
+    // Immediately fetch fresh cart JSON (must be fresh)
+    const cartResp = await fetch('/cart.js', { credentials: 'same-origin', cache: 'no-store' });
+    const cart = await cartResp.json();
+
+    // If we need to reload (first item), do it and stop further UI updates
+    if (reloadOnFirstItem(cart)) {
+      // reloadOnFirstItem will set sessionStorage and call location.reload()
+      return;
+    }
+
+    const cm = window.cartManager;
+    if (cm) {
+      // update internal UI and re-fetch section HTML with cache-busting
+      await cm.updateCartUI(cart);
+      // ensure drawer opens and then re-refresh to guarantee server markup applied
+      await openCartDrawer();
+      // Small follow-up refresh to ensure server-rendered section is up-to-date
+      setTimeout(() => { try { cm.refreshCart(); } catch(e){} }, 250);
+    } else {
+      // fallback: open drawer
+      await openCartDrawer();
+    }
+  } catch (err) {
+    console.error('Add to cart error', err);
+    alert('Error adding item to cart. Try again.');
+  } finally {
+    if (button && shouldResetButton) {
+      button.innerHTML = originalText;
+      button.disabled = false;
+    }
+  }
+}
+
+
+// open cart drawer helper
+async function openCartDrawer() {
+  const drawerLink = document.querySelector('[data-drawer-open="right"][data-drawer-view="cart-drawer"]');
+  if (drawerLink) { drawerLink.click(); return true; }
+  const cartIcon = document.querySelector('.header--cart, [data-cart-toggle]');
+  if (cartIcon) { cartIcon.click(); return true; }
+  const drawer = document.querySelector('.drawer, [data-drawer], .cart-drawer');
+  if (drawer) { drawer.classList.add('active','open','is-visible'); drawer.setAttribute('aria-hidden','false'); return true; }
+  document.dispatchEvent(new CustomEvent('drawer:open', { detail: { drawer: 'cart' } }));
+  return false;
+}
+
+// boot
+document.addEventListener('DOMContentLoaded', () => {
+  if (!window.cartManager) {
+    try {
+      window.cartManager = new CartManager();
+      window.aiAddToCartAndOpen = addToCartAndOpen;
+      console.log('Cart Manager initialized (hide badges + immediate refresh).');
+    } catch (error) {
+      console.error('Failed to initialize Cart Manager:', error);
+    }
+  }
+});
+
+// wire add-to-cart buttons (pass event to helper)
+document.addEventListener('click', (e) => {
+  try {
+    const btn = e.target.closest('[class*="ai-add-to-cart"], [class*="add-to-cart"], [data-add-to-cart], [data-ajax-add]');
+    if (btn) {
+      e.preventDefault();
+      const variantId = btn.dataset.variantId || btn.dataset.id || btn.getAttribute('data-variant-id');
+      const quantity = btn.dataset.quantity || 1;
+      if (variantId) addToCartAndOpen(variantId, quantity, e);
+    }
+  } catch (error) {
+    console.error('Error handling add to cart click:', error);
+  }
+});
+
+// additional listeners
+if (typeof document !== 'undefined') {
+  document.addEventListener('ajaxCart:afterAdd', () => {
+    try { if (window.cartManager) window.cartManager.refreshCart(); } catch(e) { console.error(e); }
+  });
+
+  document.addEventListener('drawer:open', (e) => {
+    try {
+      if (e.detail && e.detail.drawer === 'cart') {
+        setTimeout(() => { if (window.cartManager) window.cartManager.refreshCart(); }, 300);
+      }
+    } catch (error) { console.error('drawer:open handler error', error); }
+  });
+}
+
+// ----------------------------------------------
+// reloadOnFirstItem(cart)
+// - Reloads once per session when server cart.item_count === 1
+// - Returns true if it triggered a reload (caller should stop further UI work)
+// ----------------------------------------------
+function reloadOnFirstItem(cart) {
+  try {
+    // safety: do nothing if key already set
+    if (sessionStorage.getItem('cartFirstReloaded') === '1') return false;
+
+    // ensure we have a cart object and item_count is exactly 1
+    if (!cart || typeof cart.item_count === 'undefined') return false;
+
+    const count = Number(cart.item_count || 0);
+
+    if (count === 1) {
+      // mark as reloaded (prevents loops)
+      try { sessionStorage.setItem('cartFirstReloaded', '1'); } catch (e) { /* ignore */ }
+
+      // Use a tiny synchronous reload to avoid race conditions.
+      // This is still considered user-flow-friendly because it's in direct response to an add-to-cart action.
+      window.location.reload();
+      return true;
+    }
+  } catch (e) {
+    console.error('reloadOnFirstItem error:', e);
+  }
+  return false;
+}
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>
+  .cart--title{
+    font-family:Alexandria !important;
+    font-weight: 500;
+    font-style: Medium;
+    font-size: 32px;
+    line-height: 140%;
+    letter-spacing: 0%;
+    text-transform: uppercase;
+    text-align:start;
+  }
+  .cart--shipping-message{
+    font-family:Alexandria !important;
+    font-weight: 300;
+    font-style: Light;
+    font-size: 14px;
+    line-height: 140%;
+    letter-spacing: 0%;
+    text-align:start;
+    margin-bottom: 8px;
+  }
+  .shipping-discount{
+    font-family:Alexandria !important;
+    font-weight: 600;
+    font-style: SemiBold;
+    font-size: 14px;
+    leading-trim: NONE;
+    line-height: 140%;
+    letter-spacing: 0%;
+  }
+  .free-shipping{
+    font-family:Alexandria !important;
+    font-weight: 600;
+    font-style: SemiBold;
+    font-size: 14px;
+    line-height: 140%;
+    letter-spacing: 0%;
+  }
+  
+  /* Progress Bar Styles */
+  .cart--shipping-bar {
+    width: 100%;
+    height: 6px;
+    background-color: #E4CBE1;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  
+  .cart--shipping-progress {
+    height: 100%;
+    width: var(--progress-percent, 0%);
+    background-color: #A54399;
+    border-radius: 3px;
+    transition: width 0.3s ease-in-out;
+  }
+
+  /* New Cart Item Styles */
+  .cart--item-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .cart--item-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .cart--item-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+  .cart--item--title{
+        width: 100%;
+    display: flex;
+    flex-direction: row;
+    gap: var(--spacing--0);
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .cart--item-right {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .cart-item-price {
+    color: #A54399 !important;
+    font-family:Alexandria !important;
+    font-weight: 300;
+    font-style: Light;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0%;
+  }
+
+  /* Quantity Selector Styles */
+  .cart--item--quantity {
+    margin-top: 8px;
+  }
+
+  .quantity-selector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .quantity-selector input {
+    width: 60px;
+    text-align: center;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 4px;
+  }
+
+  .quantity-selector button {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* Perfect Match Section Styles - MATCHING FIRST SCREENSHOT STYLE */
+  .cart--perfect-match {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid #e5e5e5;
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    position: relative !important;
+    z-index: 1 !important;
+  }
+
+  .perfect-match-title {
+    font-family:Alexandria !important;
+    color: #333;
+    text-align: start;
+    font-weight: 600;
+    font-style: SemiBold;
+    font-size: 12px;
+    leading-trim: NONE;
+    line-height: 140%;
+    letter-spacing: 0%;
+    text-transform: uppercase;
+  }
+
+  .perfect-match-simple-wrapper {
+    max-width: 100%;
+  }
+
+  /* Cart Related Product Styles - UPDATED TO MATCH FIRST SCREENSHOT */
+  .cart-related-recommendations{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+  }
+  .cart-related-product {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    background: white;
+    min-height: 80px;
+  }
+
+  .cart-related-product-image {
+    width: 48px;
+    height: 48px;
+  }
+
+  .cart-related-product-image img {
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+
+  .cart-related-product-info {
+    width: 176px;
+    height: 38px;
+    gap: 4px;
+  }
+
+  .cart-related-product-title {
+    font-family:Alexandria !important;
+    font-weight: 300;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    font-style: Light;
+    font-size: 12px;
+    line-height: 140%;
+    letter-spacing: 0%;
+  }
+
+  .cart-related-product-price {
+    font-family:Alexandria !important;
+    color: #A54399;
+    font-weight: 300;
+    font-style: Light;
+    font-size: 12px;
+    line-height: 140%;
+    letter-spacing: 0%;
+  }
+
+  .cart-related-product-add {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: #A54399;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 300;
+    cursor:pointer;
+  }
+
+  .cart-related-loading,
+  .no-recommendations,
+  .error-loading {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+    font-family:Alexandria !important;
+    font-size: 14px;
+  }
+  .cart--subtotal-line{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+  }
+  .cart--subtotal-text{
+    font-family:Alexandria !important;
+      font-weight: 300;
+      font-style: Light;
+      font-size: 20px;
+      line-height: 140%;
+      letter-spacing: 0%;
+      text-transform: capitalize;
+      color: #A54399;
+  }
+  .cart--tax-text{
+    font-family:Alexandria !important;
+    font-weight: 300;
+    font-style: Light;
+    font-size: 12px;
+    line-height: 140%;
+    letter-spacing: 0%;
+    color: #1A1A1A;
+  }
+  .cart--total-price .money{
+    font-family:Alexandria !important;
+    font-weight: 300;
+    font-style: Light;
+    font-size: 24px;
+    line-height: 140%;
+    letter-spacing: 0%;
+    text-transform: uppercase;
+  }
+
+  /* Mobile Styles */
+  .cart--item--mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cart--item-top {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .cart--item-bottom {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .cart--item--price-mobile{
+       text-align: left;
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cart--checkout-button{
+    background-color: #A54399;
+    color:white;
+    font-family:Alexandria !important;
+    font-weight: 300;
+    font-style: Light;
+    font-size: 16px;
+    leading-trim: NONE;
+    line-height: 24px;
+    letter-spacing: 0%;
+    text-align:center;
+    text-transform: capitalize !important;
+  }
+  #cart--checkout-button{
+    background-color: #A54399;
+    color:white;
+    font-family:Alexandria !important;
+    font-weight: 300;
+    font-style: Light;
+    font-size: 16px;
+    leading-trim: NONE;
+    line-height: 24px;
+    letter-spacing: 0%;
+    text-align:center;
+    text-transform: capitalize !important;
+    padding: 12px 20px;
+    border-radius: 4px;
+  }
+  .cart--checkout-button:hover{
+    background-color: #A54399;
+    color:white;
+  }
+  #cart--checkout-button:hover{
+    background-color: #A54399;
+    color:white;
+  }
+
+  /* Responsive adjustments for perfect match */
+  @media (max-width: 768px) {
+    .perfect-match-simple-wrapper {
+      max-width: 100%;
+    }
+    
+    .cart-related-product {
+      gap: 12px;
+      padding: 12px;
+    }
+    
+    .cart-related-product-image {
+      width: 50px;
+      height: 50px;
+    }
+    
+    .cart-related-product-add {
+      width: 36px;
+      height: 36px;
+    }
+  }
+</style>
+
+
+
+

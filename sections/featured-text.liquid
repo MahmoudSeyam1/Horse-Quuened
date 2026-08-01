@@ -1,0 +1,386 @@
+{%- liquid
+  assign bg_color = section.settings.background_color
+  assign border = section.settings.border
+  assign container_width = section.settings.container_width
+  assign heading = section.settings.heading
+  assign heading_size = section.settings.heading_size
+  assign mobile_spacing_above = section.settings.mobile_spacing_above
+  assign mobile_spacing_below = section.settings.mobile_spacing_below
+  assign spacing_above = section.settings.spacing_above
+  assign spacing_below = section.settings.spacing_below
+  assign text_alignment = section.settings.text_alignment
+  assign text_color = section.settings.text_color
+  assign text_transform = section.settings.text_transform
+-%}
+
+<div
+  class="statement-text--root"
+  data-section-id="{{ section.id }}"
+  data-background-color="{{ bg_color }}"
+  data-border="{{ border }}"
+  data-container-width="{{ container_width }}"
+  data-mobile-spacing-above="{{ mobile_spacing_above }}"
+  data-mobile-spacing-below="{{ mobile_spacing_below }}"
+  data-spacing-above="{{ spacing_above }}"
+  data-spacing-below="{{ spacing_below }}"
+  style="color: {{ text_color }};"
+>
+  <div class="statement-text--container">
+    {%- if heading != blank -%}
+      <div class="statement-text--heading {{ heading_size }} {{ text_transform }}" style="text-align: {{ text_alignment }};">
+        {{ heading | newline_to_br }}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+<style>
+  .statement-text--root {
+    padding: 60px 20px;
+    {%- if bg_color != 'none' -%}
+      background-color: {{ bg_color }};
+    {%- endif -%}
+  }
+
+  .statement-text--container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .statement-text--heading {
+    font-family: 'Alexandria';
+    line-height: 140%;
+    letter-spacing: 0.02em;
+    margin: 0;
+  }
+
+  .statement-text--heading.uppercase {
+    text-transform: uppercase;
+  }
+
+  .statement-text--heading.lowercase {
+    text-transform: lowercase;
+  }
+
+  .statement-text--heading.capitalize {
+    text-transform: capitalize;
+  }
+
+  .statement-text--heading.none {
+    text-transform: none;
+  }
+
+  /* Heading sizes */
+  .statement-text--heading.x-large {
+    font-size: 48px;
+    font-weight: 300;
+  }
+
+  .statement-text--heading.large {
+    font-size: 36px;
+    font-weight: 300;
+  }
+
+  .statement-text--heading.medium {
+    font-size: 28px;
+    font-weight: 400;
+  }
+
+  .statement-text--heading.small {
+    font-size: 24px;
+    font-weight: 300;
+  }
+
+  /* Container widths */
+  [data-container-width="1"] .statement-text--container { max-width: 400px; }
+  [data-container-width="2"] .statement-text--container { max-width: 600px; }
+  [data-container-width="3"] .statement-text--container { max-width: 800px; }
+  [data-container-width="4"] .statement-text--container { max-width: 1000px; }
+  [data-container-width="5"] .statement-text--container { max-width: 1200px; }
+
+  /* Spacing */
+  [data-spacing-above="none"] { padding-top: 0 !important; }
+  [data-spacing-above="half"] { padding-top: 30px !important; }
+  [data-spacing-above="full"] { padding-top: 60px !important; }
+
+  [data-spacing-below="none"] { padding-bottom: 0 !important; }
+  [data-spacing-below="half"] { padding-bottom: 30px !important; }
+  [data-spacing-below="full"] { padding-bottom: 60px !important; }
+
+  /* Mobile styles */
+  @media (max-width: 768px) {
+      .statement-text--root {
+    padding: 64px 24px;
+  }
+    .statement-text--container{
+        width: 375px;
+        height: 298px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .statement-text--heading{
+      width: 327px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Statement Text",
+  "class": "section--statement-text",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "BECAUSE GREAT CARE ISN'T ABOUT PERFECTION — IT'S ABOUT\nPROGRESS, PARTNERSHIP, AND PURPOSE.",
+      "info": "Use Shift+Enter for line breaks"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        {
+          "label": "Extra Large",
+          "value": "x-large"
+        },
+        {
+          "label": "Large",
+          "value": "large"
+        },
+        {
+          "label": "Medium",
+          "value": "medium"
+        },
+        {
+          "label": "Small",
+          "value": "small"
+        }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "select",
+      "id": "text_transform",
+      "label": "Text transform",
+      "options": [
+        {
+          "label": "Uppercase",
+          "value": "uppercase"
+        },
+        {
+          "label": "Lowercase",
+          "value": "lowercase"
+        },
+        {
+          "label": "Capitalize",
+          "value": "capitalize"
+        },
+        {
+          "label": "None",
+          "value": "none"
+        }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "label": "Left",
+          "value": "left"
+        },
+        {
+          "label": "Center",
+          "value": "center"
+        },
+        {
+          "label": "Right",
+          "value": "right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color"
+    },
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "Container width",
+      "options": [
+        {
+          "label": "Extra small (400px)",
+          "value": "1"
+        },
+        {
+          "label": "Small (600px)",
+          "value": "2"
+        },
+        {
+          "label": "Medium (800px)",
+          "value": "3"
+        },
+        {
+          "label": "Large (1000px)",
+          "value": "4"
+        },
+        {
+          "label": "Extra large (1200px)",
+          "value": "5"
+        }
+      ],
+      "default": "4"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "select",
+      "id": "spacing_above",
+      "label": "Spacing above",
+      "options": [
+        {
+          "label": "None",
+          "value": "none"
+        },
+        {
+          "label": "Half",
+          "value": "half"
+        },
+        {
+          "label": "Full",
+          "value": "full"
+        }
+      ],
+      "default": "full"
+    },
+    {
+      "type": "select",
+      "id": "spacing_below",
+      "label": "Spacing below",
+      "options": [
+        {
+          "label": "None",
+          "value": "none"
+        },
+        {
+          "label": "Half",
+          "value": "half"
+        },
+        {
+          "label": "Full",
+          "value": "full"
+        }
+      ],
+      "default": "full"
+    },
+    {
+      "type": "header",
+      "content": "Mobile spacing"
+    },
+    {
+      "type": "select",
+      "id": "mobile_spacing_above",
+      "label": "Spacing above",
+      "options": [
+        {
+          "label": "None",
+          "value": "none"
+        },
+        {
+          "label": "Half",
+          "value": "half"
+        },
+        {
+          "label": "Full",
+          "value": "full"
+        }
+      ],
+      "default": "half"
+    },
+    {
+      "type": "select",
+      "id": "mobile_spacing_below",
+      "label": "Spacing below",
+      "options": [
+        {
+          "label": "None",
+          "value": "none"
+        },
+        {
+          "label": "Half",
+          "value": "half"
+        },
+        {
+          "label": "Full",
+          "value": "full"
+        }
+      ],
+      "default": "half"
+    },
+    {
+      "type": "header",
+      "content": "Advanced"
+    },
+    {
+      "type": "select",
+      "id": "border",
+      "label": "Border",
+      "options": [
+        {
+          "label": "None",
+          "value": "none"
+        },
+        {
+          "label": "Top",
+          "value": "top"
+        },
+        {
+          "label": "Bottom",
+          "value": "bottom"
+        },
+        {
+          "label": "Both",
+          "value": "both"
+        }
+      ],
+      "default": "none"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Statement Text",
+      "settings": {
+        "heading": "BECAUSE GREAT CARE ISN'T ABOUT PERFECTION — IT'S ABOUT\nPROGRESS, PARTNERSHIP, AND PURPOSE.",
+        "heading_size": "large",
+        "text_transform": "uppercase",
+        "text_alignment": "center",
+        "text_color": "#000000",
+        "container_width": "4"
+      }
+    }
+  ]
+}
+{% endschema %}
